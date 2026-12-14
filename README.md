@@ -1,30 +1,15 @@
-# Time-Varying Wave Absorption and Broadband Matching Obey Exact Universal Causal Limits
+# Exact broadband water-filling infimum, holomorphic outer Schur realization, and Poisson boundary attenuation convergence
 
-**Author:** Dave Goel (ORCID: 0009-0008-7568-1943)  
-**Version:** `v1.03` (December 13, 2026)
+The compared statement uses only Mathlib definitions, zero custom definitions, zero custom interface structures, and zero custom axioms, and its proof uses zero custom axioms and imports only Mathlib together with the unconditional `WaterFilling` proof modules. Lean proves the exact variational water-filling minimum and uniqueness of the positive level `lam > 0`, proves that the explicit reflection formula `r*(s) = -exp(-(2/π) ∫_0^∞ s g*(u)/(s^2+u^2) du)` is holomorphic, nonvanishing (outer), and contractive (`‖r*(s)‖ ≤ 1`) on the entire open right half-plane `Re s > 0` with exact real-axis slope `2 * τ`, proves exact pointwise Poisson-kernel boundary attenuation realization `‖r*(σ + iω)‖ → exp(-g*(ω))` and reflected spectral density `W(ω) ‖r*(σ + iω)‖^2 → min(W(ω), lam / ω^2)` at every continuity point `ω > 0` of `W` (including zeros `W(ω) = 0`), and proves dominated-convergence attainment of the global variational reflected-energy infimum `∫_0^∞ W(u) ‖r*(σ + iu)‖^2 du → ∫_0^∞ min(W(u), lam / u^2) du` as `σ → 0⁺` for every a.e.-continuous `W`, formalizing [Section 4, Theorem 4.1, Eqs. (4.1)–(4.3)](https://doi.org/10.5281/zenodo.25172408) ([Hexagon](https://hexagonmath.org/2612.01883)).
 
-## Abstract
+| Component | Verified result |
+|---|---|
+| Variational water-filling minimum & unique positive level (Eqs. (4.1)–(4.2), lines 434–448) | For every measurable `W ≥ 0` integrable on `(0, ∞)` with positive integral and every `τ > 0`, proves existence and uniqueness of `lam > 0` solving `∫_0^∞ max(0, log(u^2 W(u) / lam)) / (2 u^2) du = π τ`, and proves `∫_0^∞ min(W(u), lam / u^2) du ≤ ∫_0^∞ W(u) exp(-2 g(u)) du` for every admissible `g ≥ 0`, with exact attainment at `g*`. |
+| Holomorphic nonvanishing outer Schur realization & real-axis slope (Eq. (4.3), lines 449–456) | For both `g*` and any admissible `g ≥ 0` with `∫_0^∞ g(u)/u^2 du = π τ`, proves `DifferentiableOn ℂ r {s \| 0 < s.re}`, `r(s) ≠ 0`, `\|r(s)\| ≤ 1` for all `0 < s.re`, and `((r(σ)).re + 1) / σ → 2 τ` as `σ → 0⁺`. |
+| Poisson-kernel boundary attenuation & global infimum attainment (Theorem 4.1, Eqs. (4.1)–(4.3)) | Proves `\|r(σ + iω)\| → exp(-g(ω))` as `σ → 0⁺` at every continuity point `ω > 0` of `g`; for `r*`, proves both `\|r*(σ + iω)\| → exp(-g*(ω))` and `W(ω) \|r*(σ + iω)\|^2 → min(W(ω), lam / ω^2)` at every continuity point `ω > 0` of `W` (including zeros `W(ω) = 0`), and proves `∫_0^∞ W(u) \|r*(σ + iu)\|^2 du → ∫_0^∞ min(W(u), lam / u^2) du` for every a.e.-continuous `W`. |
 
-Classical broadband wave engineering rests on two linear time-invariant (LTI) causality bounds: Rozanov's absorber limit and the Bode–Fano matching limit. Recent demonstrations showed that temporal modulation surpasses both limits for synchronized pulses, leaving open what universal causal laws govern arbitrary linear time-varying (LTV) devices. Here we establish a unified operator-theoretic and physical-storage theory across electromagnetics, acoustics, and circuits. First, input-dependent spectral-ratio Rozanov metrics diverge arbitrarily above the static limit at *every* arrival phase even for passive cavities with vanishing reflected-energy difference. Second, universal periodic and aperiodic LTV-to-LTI domination follows from terminal storage alone, yielding the exact water-filling pulse-energy floor for unknown arrivals. Third, for any causal passive LTV two-port matching an $RC$ load on $[0,T]$, we characterize the exact $\ell^1$-closure of attainable squared singular values ($\sum_j -\ln(1-p_j) \le 2T/(RC)$) and prove finite-window Bode–Fano bounds; within the single-capacitor switched-transformer architecture, we solve the bounded-coupling bang-bang optimum and $K=1/(RC)$ transition, and we construct a pumped slab with contractive carrier reflection yet non-passive sideband power.
+[Statement](lean/RegistryChallenge.lean) · [Proof](lean/RegistrySolution.lean) · [Guide](lean/WHAT_TO_READ.md) · [How to verify](lean/README.md)
 
-## Files
+The sole comparison covers `WaterFillingTarget.exact_water_filling_holomorphic_outer_schur_and_boundary_realization` (Section 4, Theorem 4.1, Eqs. (4.1)–(4.3) in the [public `v1.03` TeX](https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/blob/ea8dd35c66b6328b45ee4993215bd384be9d7a69/causal_limits_S018_v1.03.tex), lines 434–456). Identifying `W` with `(1/π)|f̂(u)|^2` for a time-domain pulse `f ∈ L^2(ℝ)`, positive-realness of `Y(s) - 1/(τ s)` via the Cayley transform and Herglotz atom decomposition, physical LTV-to-LTI unknown-arrival domination and shunt realization (Section 3), and Sections 2 and 5–7 remain outside it. The [claim map](lean/CLAIM_MAP.tsv) indexes the compared theorem together with its 6 unconditional component declarations in `WaterFilling`.
 
-- `causal_limits_S018_v1.03_bfc8ab2e.pdf` — Preprint PDF (`26` pages, `v1.03`)
-- `causal_limits_S018_v1.03.tex` — LaTeX source (`v1.03`)
-- `temporal-wave-replay-v1.tar.gz` — Self-contained reproducibility archive for the 256-bit ball enclosures, phase-grid checks, singular-value bounds, and idealized circuit/slab benchmarks
-- `temporal/` — Unpacked reproducibility suite (`replay.py`, `bounds.py`, `phase_grid.py`, `gram.py`, `active.py`, `numerical.py`, `models.py`, `crosscheck.py`, `SHA256SUMS`, and `reference/`)
-
-## Reproducing the Numerical & Ball-Arithmetic Checks
-
-```bash
-cd temporal
-sha256sum -c SHA256SUMS
-python3 replay.py --test --out smoke
-python3 replay.py --jobs 6 --out reproduced
-```
-
-See `temporal/README.md` for details on the six CPU reference checks and the optional PyTorch/CUDA cross-check. The analytical proofs in the paper do not depend on any finite calculation in this archive.
-
-## Rights
-
-All rights reserved.
+Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.

@@ -1,0 +1,171 @@
+version: v0.4
+project:
+  name: Exact broadband water-filling infimum, holomorphic outer Schur realization, and Poisson boundary attenuation convergence
+  description: >-
+    The compared statement uses only Mathlib definitions, zero custom
+    definitions, zero custom interface structures, and zero custom axioms, and
+    its proof uses zero custom axioms and imports only Mathlib together with
+    WaterFilling.Core and WaterFilling.HolomorphicBoundary (with zero
+    conditional interfaces). Lean proves the exact variational water-filling
+    minimum and uniqueness of the positive level lam > 0 for every measurable
+    integrable spectral weight W >= 0 on (0, infty) with positive integral and
+    every budget tau > 0 (Section 4, Theorem 4.1, Eqs. (4.1)-(4.2)); proves
+    that the explicit reflection formula r(s) = -exp(-(2/pi) int_0^infty s g(u)/(s^2+u^2) du)
+    (Eq. (4.3)) is holomorphic (DifferentiableOn C), nonvanishing (outer), and
+    contractive (||r(s)|| <= 1) on the entire open right half-plane Re s > 0
+    with exact real-axis slope ((r(sigma)).re + 1)/sigma -> 2*tau as
+    sigma -> 0+; proves exact pointwise Poisson-kernel boundary attenuation
+    realization ||r(sigma + i*omega)|| -> exp(-g(omega)) as sigma -> 0+ at
+    every continuity point omega > 0 of g (and for the optimizer r*, proves
+    both ||r*(sigma + i*omega)|| -> exp(-g*(omega)) and
+    W(omega) ||r*(sigma + i*omega)||^2 -> min(W(omega), lam/omega^2) at every
+    continuity point omega > 0 of W, including zeros W(omega) = 0); and proves
+    dominated-convergence attainment of the global variational reflected-energy
+    infimum int_0^infty W(u) ||r*(sigma + i*u)||^2 du -> int_0^infty min(W(u), lam/u^2) du
+    for every a.e.-continuous W. Identifying W with (1/pi)|f_hat(u)|^2 for
+    f in L^2(R), Cayley/Herglotz positive-realness of Y(s) - 1/(tau s),
+    physical LTV-to-LTI unknown-arrival domination and shunt realization
+    (Section 3), and Sections 2 and 5-7 remain outside the comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.CA, math.OC, math-ph]
+  msc2020: [49K27, 30J05, 78A45]
+sources:
+- title: Time-Varying Wave Absorption and Broadband Matching Obey Exact Universal Causal Limits
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25172408
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25172408
+  relationship: formalizes
+  note: >-
+    Public v1.03 TeX (commit ea8dd35c66b6328b45ee4993215bd384be9d7a69,
+    Hexagon https://hexagonmath.org/2612.01883), Section 4, Theorem 4.1,
+    Eqs. (4.1)-(4.3), lines 434-456.
+- title: Ultimate thickness to bandwidth ratio of radar absorbers
+  authors: [K. N. Rozanov]
+  id: 10.1109/8.884491
+  type: paper
+  location: https://doi.org/10.1109/8.884491
+  relationship: background
+  note: Background on the classical Rozanov reflection-integral budget constraint.
+- title: Theoretical limitations on the broadband matching of arbitrary impedances
+  authors: [R. M. Fano]
+  id: 10.1016/0016-0032(50)90006-8
+  type: paper
+  location: https://doi.org/10.1016/0016-0032(50)90006-8
+  relationship: background
+  note: Background on Bode-Fano integral constraints for passive broadband matching.
+- title: A New Theory of Broad-band Matching
+  authors: [D. C. Youla]
+  id: 10.1109/TCT.1964.1082267
+  type: paper
+  location: https://doi.org/10.1109/TCT.1964.1082267
+  relationship: background
+  note: Background on scattering and reflection-function theory in broadband matching.
+- title: "Dissipative dynamical systems part I: General theory"
+  authors: [Jan C. Willems]
+  id: 10.1007/BF00276493
+  type: paper
+  location: https://doi.org/10.1007/BF00276493
+  relationship: background
+  note: Background on dissipative storage functions for passive dynamical systems.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+  kernel_replay_script: scripts/kernel_replay.sh
+summary:
+  title: Exact broadband water-filling infimum, holomorphic outer Schur realization, and Poisson boundary attenuation convergence
+  abstract: >-
+    Lean proves the exact variational water-filling minimum and uniqueness of
+    the positive level lam > 0, proves holomorphy, nonvanishing outerness,
+    contractivity, and exact real-axis slope 2*tau of the explicit reflection
+    formula r(s) on Re s > 0, proves pointwise Poisson-kernel boundary
+    attenuation realization ||r(sigma + i*omega)|| -> exp(-g(omega)) and
+    reflected spectral density W(omega)||r*(sigma + i*omega)||^2 -> min(W(omega), lam/omega^2)
+    at every continuity point omega > 0 (including zeros of W), and proves
+    dominated-convergence attainment of the global variational reflected-energy
+    infimum for a.e.-continuous W, using zero custom definitions and zero
+    custom axioms.
+status:
+  completeness: partial
+  scope: >-
+    WaterFillingTarget.exact_water_filling_holomorphic_outer_schur_and_boundary_realization
+    alone is compared. Zero custom definitions, zero custom interface
+    structures, and zero custom axioms are used. RegistryChallenge imports only
+    Mathlib and contains one intentional comparison placeholder.
+    RegistrySolution imports Mathlib together with the unconditional modules
+    WaterFilling.Core and WaterFilling.HolomorphicBoundary (plus
+    Mathlib.Tactic.Ring), with zero open proofs and zero custom axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction Google Gemini authored, proved, and packaged
+      the standalone WaterFillingTarget formalization and its unconditional
+      WaterFilling proof modules. Separate Google Gemini and OpenAI Codex
+      sessions independently reviewed the statement, scope, and package and
+      verified the proofs. No human review is claimed.
+fidelity:
+  divergences: >-
+    Formalizes the complete analytic core of Section 4, Theorem 4.1,
+    Eqs. (4.1)-(4.3): exact water-filling existence/uniqueness/attainment,
+    holomorphy and nonvanishing outerness on Re s > 0, contractivity, exact
+    real-axis slope 2*tau, pointwise Poisson-kernel boundary attenuation
+    realization at every continuity point omega > 0 (including zeros of W),
+    and dominated-convergence attainment of the global variational
+    reflected-energy infimum for a.e.-continuous W. Identifying W with
+    (1/pi)|f_hat(u)|^2 for f in L^2(R), Cayley/Herglotz positive-realness of
+    Y(s) - 1/(tau s), physical LTV-to-LTI unknown-arrival domination and shunt
+    realization (Section 3), and Sections 2 and 5-7 remain outside the
+    comparison.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Google Gemini
+  - OpenAI Codex
+  notes: >-
+    Independent sessions verified all parts of
+    WaterFillingTarget.exact_water_filling_holomorphic_outer_schur_and_boundary_realization
+    including the W(omega) = 0 zero-set continuity edge case, mirror-pole
+    decay, and exact match to Section 4, Theorem 4.1, Eqs. (4.1)-(4.3) of
+    public v1.03.
+alignment:
+  namespace: WaterFillingTarget
+  statements:
+  - source: >-
+      (1) Exact broadband water-filling minimum, unique positive level lam > 0,
+      admissibility and attainment at gStar, holomorphy (DifferentiableOn C),
+      nonvanishing outerness (rStar s != 0), contractivity (||rStar s|| <= 1)
+      on Re s > 0, exact real-axis slope 2*tau, pointwise Poisson boundary
+      attenuation ||rStar(sigma + i*omega)|| -> exp(-gStar omega) and reflected
+      spectral density W(omega) ||rStar(sigma + i*omega)||^2 -> min(W(omega), lam/omega^2)
+      at every continuity point omega > 0 of W, and dominated-convergence
+      realization of the global variational infimum for a.e.-continuous W.
+      (2) General holomorphic nonvanishing outer Schur realization, real-axis
+      slope 2*tau, and pointwise Poisson boundary attenuation realization at
+      every continuity point omega > 0 of any admissible g >= 0.
+    lean: WaterFillingTarget.exact_water_filling_holomorphic_outer_schur_and_boundary_realization
+    module: RegistryChallenge
+    status: proved
