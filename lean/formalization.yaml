@@ -1,0 +1,162 @@
+version: v0.4
+project:
+  name: Exact variational water-filling minimum, unique positive level, and contraction and real-part slope of the explicit reflection formula
+  description: >-
+    Lean proves WaterFilling.exact_pulse_energy_infimum_and_outer_schur,
+    formalizing the variational water-filling core and right-half-plane
+    contraction and positive real-axis slope properties of the explicit
+    reflection formula in Section 4 (Theorem 4.1, Eqs. (4.1)-(4.3)) of
+    Time-Varying Wave Absorption and Broadband Matching Obey Exact Universal
+    Causal Limits. With zero custom interface structures and zero custom axioms,
+    for every globally measurable W : R -> R nonnegative on (0, infty) with
+    IntegrableOn W (Set.Ioi 0) and positive total integral, and every tau > 0,
+    it proves: (1) existence and uniqueness of a positive multiplier lam > 0
+    solving waterFillBudget W lam = pi * tau; (2) admissibility (global
+    measurability, nonnegativity on (0, infty), weighted integrability of
+    gStar / u^2, and budget equality pi * tau) of gStar = waterFillAtten W lam;
+    (3) the variational lower bound int_0^infty min(W(u), lam/u^2) du <=
+    int_0^infty W(u) exp(-2 g(u)) du over every globally measurable g
+    nonnegative on (0, infty) with integrable g/u^2 of integral <= pi * tau,
+    with exact attainment at gStar; and (4) the right-half-plane magnitude bound
+    ||outerSchur g s|| <= 1 for every Re s > 0 and positive real-axis slope
+    limit ((outerSchur g sigma).re + 1) / sigma -> 2 * tau as sigma -> 0+,
+    established both at gStar and for every globally measurable g nonnegative on
+    (0, infty) with integrable g/u^2 of integral pi * tau. Holomorphy and
+    outerness of outerSchur on Re s > 0, a.e. Poisson boundary modulus
+    |r(iu)| = e^{-g*(u)}, identifying W with (1/pi)|f_hat(u)|^2 for f in L^2(R),
+    Cayley/Herglotz positive-realness of Y(s) - 1/(tau s), physical LTV-to-LTI
+    unknown-arrival domination and shunt realization (Section 3), Sections 2 and
+    5-7, and 13 supporting library declarations remain outside the comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.CA, math.OC, math-ph]
+  msc2020: [49K27, 30J05, 78A45]
+sources:
+- title: Time-Varying Wave Absorption and Broadband Matching Obey Exact Universal Causal Limits
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25172408
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25172408
+  relationship: formalizes
+  note: >-
+    Public v1.03 TeX (causal_limits_S018_v1.03.tex, 1,310 lines), Section 4,
+    Theorem 4.1, Eqs. (4.1)-(4.3), lines 434-456. Covers the variational
+    water-filling minimum, uniqueness of the positive level lam, admissibility
+    and exact attainment at gStar = waterFillAtten W lam, and the
+    right-half-plane magnitude bound and positive real-axis slope of the
+    explicit reflection formula outerSchur.
+- title: Ultimate thickness to bandwidth ratio of radar absorbers
+  authors: [K. N. Rozanov]
+  id: 10.1109/8.884491
+  type: paper
+  location: https://doi.org/10.1109/8.884491
+  relationship: background
+  note: Background on the classical Rozanov reflection-integral budget constraint.
+- title: Theoretical limitations on the broadband matching of arbitrary impedances
+  authors: [R. M. Fano]
+  id: 10.1016/0016-0032(50)90006-8
+  type: paper
+  location: https://doi.org/10.1016/0016-0032(50)90006-8
+  relationship: background
+  note: Background on Bode-Fano integral constraints for passive broadband matching.
+- title: A New Theory of Broad-band Matching
+  authors: [D. C. Youla]
+  id: 10.1109/TCT.1964.1082267
+  type: paper
+  location: https://doi.org/10.1109/TCT.1964.1082267
+  relationship: background
+  note: Background on scattering and reflection-function theory in broadband matching.
+- title: "Dissipative dynamical systems part I: General theory"
+  authors: [Jan C. Willems]
+  id: 10.1007/BF00276493
+  type: paper
+  location: https://doi.org/10.1007/BF00276493
+  relationship: background
+  note: Background on dissipative storage functions for passive dynamical systems.
+related_formalizations:
+- id: lean/CausalLimits/Theorems/T07_WaterFillingInfimum.lean
+  relationship: extends
+  note: >-
+    Unifies CausalLimits.t07_water_filling_pulse_energy_infimum_and_outer_schur
+    by coupling the unique positive water-filling level directly with
+    admissibility, exact attainment, and reflection-formula contraction/slope at
+    gStar, while eliminating the redundant g/(1 + u^2) integrability hypothesis
+    via domination by g/u^2 on (0, infty) and keeping the scalar pointwise
+    helper internal.
+status:
+  completeness: partial
+  scope: >-
+    WaterFilling.exact_pulse_energy_infimum_and_outer_schur alone is compared.
+    No custom axioms or interface structures are used. RegistrySolution imports
+    only Mathlib. RegistryChallenge contains one intentional comparison
+    placeholder. The solution and supporting library have no open proofs or
+    custom axioms. The 13 declarations of CausalLimits (11 unconditional
+    supporting theorems, 1 partially typed theorem over FullWavelengthPulseData,
+    and 1 constructive non-vacuity witness) are separate and outside the
+    comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction Google Gemini developed the supporting
+      CausalLimits library and authored, proved, and packaged the standalone
+      WaterFilling theorem. Separate Google Gemini and OpenAI Codex sessions
+      independently reviewed the statement, scope, and package and verified the
+      proofs. No human review is claimed.
+fidelity:
+  divergences: >-
+    The compared theorem formalizes the exact variational water-filling minimum,
+    uniqueness of the positive multiplier lam, admissibility and attainment at
+    gStar = waterFillAtten W lam, and the right-half-plane magnitude bound
+    ||outerSchur g s|| <= 1 and positive real-axis slope limit
+    ((outerSchur g sigma).re + 1)/sigma -> 2 tau of the explicit reflection
+    formula (Section 4, Theorem 4.1, Eqs. (4.1)-(4.3), assuming global
+    Measurable W and Measurable g with nonnegativity on u > 0). Holomorphy and
+    outerness of outerSchur on Re s > 0, a.e. Poisson boundary modulus
+    |r(iu)| = e^{-g*(u)}, identifying W with (1/pi)|f_hat(u)|^2 for f in L^2(R),
+    positive-realness of Y(s) - 1/(tau s) via the Cayley transform and Herglotz
+    atom decomposition, physical LTV-to-LTI unknown-arrival domination and shunt
+    realization (Section 3), Sections 2 and 5-7, and the 13 supporting
+    CausalLimits declarations remain outside the comparison.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Google Gemini
+  - OpenAI Codex
+  notes: >-
+    Independent sessions checked all parts of
+    WaterFilling.exact_pulse_energy_infimum_and_outer_schur across edge cases
+    (W = 0 handled via Real.log 0 = 0, elimination of redundant g/(1 + u^2)
+    integrability via domination by g/u^2 on (0, infty), explicit admissibility
+    of gStar, and separation of proved reflection-formula bounds from
+    holomorphy/boundary-limit/physical realization steps) against public v1.03
+    TeX lines 434-456.
+alignment:
+  namespace: WaterFilling
+  statements:
+  - source: >-
+      (1) For every globally measurable W : R -> R nonnegative on (0, infty)
+      with IntegrableOn W (Set.Ioi 0) and 0 < int_0^infty W(u) du, and every
+      tau > 0: there exists a unique positive multiplier lam > 0 solving
+      waterFillBudget W lam = pi * tau (Eq. (4.2)); for that unique lam,
+      gStar = waterFillAtten W lam is globally measurable, nonnegative on
+      (0, infty), satisfies IntegrableOn (fun u => gStar u / u^2) (Set.Ioi 0)
+      with integral pi * tau, attains exact equality
+      int_0^infty W(u) exp(-2 gStar(u)) du = int_0^infty min(W(u), lam/u^2) du,
+      and minimizes int_0^infty W(u) exp(-2 g(u)) du over every globally
+      measurable g nonnegative on (0, infty) with integrable g/u^2 of integral
+      <= pi * tau (Eq. (4.1)); moreover, outerSchur gStar (Eq. (4.3)) satisfies
+      ||outerSchur gStar s|| <= 1 for all Re s > 0 and
+      ((outerSchur gStar sigma).re + 1)/sigma -> 2 * tau as sigma -> 0+.
+      (2) For every tau > 0 and every globally measurable g nonnegative on
+      (0, infty) with IntegrableOn (fun u => g u / u^2) (Set.Ioi 0) and
+      int_0^infty g(u)/u^2 du = pi * tau, ||outerSchur g s|| <= 1 for all
+      Re s > 0 and ((outerSchur g sigma).re + 1)/sigma -> 2 * tau as sigma -> 0+.
+    lean: WaterFilling.exact_pulse_energy_infimum_and_outer_schur
+    module: RegistryChallenge
+    status: proved

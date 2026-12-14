@@ -1,0 +1,47 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import CausalLimits
+import RegistrySolution
+
+#check @WaterFilling.exact_pulse_energy_infimum_and_outer_schur
+#print axioms WaterFilling.exact_pulse_energy_infimum_and_outer_schur
+
+#check @CausalLimits.t01_filled_band_all_arrival_breakdown
+#print axioms CausalLimits.t01_filled_band_all_arrival_breakdown
+
+#check @CausalLimits.t02_full_wavelength_neumann_and_divergence_budget
+#print axioms CausalLimits.t02_full_wavelength_neumann_and_divergence_budget
+
+#check @CausalLimits.t03_terminal_storage_and_same_spacer_lti_realizability
+#print axioms CausalLimits.t03_terminal_storage_and_same_spacer_lti_realizability
+
+#check @CausalLimits.t04_matrix_storage_and_common_dc_obstruction
+#print axioms CausalLimits.t04_matrix_storage_and_common_dc_obstruction
+
+#check @CausalLimits.t05_finite_window_singular_value_sum_bound
+#print axioms CausalLimits.t05_finite_window_singular_value_sum_bound
+
+#check @CausalLimits.t06_switched_transformer_energy_and_converse
+#print axioms CausalLimits.t06_switched_transformer_energy_and_converse
+
+#check @CausalLimits.t07_water_filling_pulse_energy_infimum_and_outer_schur
+#print axioms CausalLimits.t07_water_filling_pulse_energy_infimum_and_outer_schur
+
+#check @CausalLimits.t08_bode_fano_corollaries_and_prescribed_pulse_supremum
+#print axioms CausalLimits.t08_bode_fano_corollaries_and_prescribed_pulse_supremum
+
+#check @CausalLimits.t09_bang_bang_optimal_control_and_root_uniqueness
+#print axioms CausalLimits.t09_bang_bang_optimal_control_and_root_uniqueness
+
+#check @CausalLimits.t10_weak_coupling_phase_transition_and_trapping_barrier
+#print axioms CausalLimits.t10_weak_coupling_phase_transition_and_trapping_barrier
+
+#check @CausalLimits.t11_fredholm_determinant_and_constant_coupling_dichotomy
+#print axioms CausalLimits.t11_fredholm_determinant_and_constant_coupling_dichotomy
+
+#check @CausalLimits.t12_rational_carrier_waterbed_and_pumped_maxwell_slab
+#print axioms CausalLimits.t12_rational_carrier_waterbed_and_pumped_maxwell_slab
+
+#check @CausalLimits.nv_fullWavelengthPulseData
+#print axioms CausalLimits.nv_fullWavelengthPulseData
