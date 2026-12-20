@@ -1,0 +1,1320 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor,microtype,needspace}
+\usepackage[noadjust]{cite}
+\usepackage[margin=0.91in]{geometry}
+\raggedbottom
+\emergencystretch=1em
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{patterns,arrows.meta,shapes.geometric}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\definecolor{failsK}{RGB}{204,58,52}
+\definecolor{holdsK}{RGB}{20,130,85}
+\definecolor{archBlue}{RGB}{34,94,168}
+\definecolor{archAmber}{RGB}{196,112,18}
+\definecolor{archTeal}{RGB}{16,128,136}
+\definecolor{archSlate}{RGB}{90,98,110}
+
+\hypersetup{
+  pdftitle={Time-Varying Wave Absorption and Broadband Matching Obey Exact Universal Causal Limits},
+  pdfauthor={Dave Goel}
+}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}{Open Question}[section]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\repart}{Re}
+\DeclareMathOperator{\impart}{Im}
+\DeclareMathOperator{\esssup}{ess\,sup}
+\renewcommand{\Re}{\repart}
+\renewcommand{\Im}{\impart}
+
+\title[Universal Causal Limits of Time-Varying Wave Absorption and Matching]{Time-Varying Wave Absorption and Broadband Matching Obey Exact Universal Causal Limits}
+\author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{First version: December 13, 2026.\textsuperscript{1} This version: December 20, 2026.}}
+\subjclass[2020]{Primary 78A45, 94C05, 47A40; Secondary 76Q05, 49K15, 93C05}
+\keywords{Rozanov limit, Bode--Fano limit, time-varying metamaterials, causal passive operators, broadband impedance matching, water-filling bound, Hilbert--Schmidt singular values, optimal bang-bang control}
+
+\begin{document}
+
+\begin{abstract}
+Classical broadband wave engineering rests on two linear time-invariant (LTI) causality bounds: Rozanov's absorber limit and the Bode--Fano matching limit. Recent demonstrations showed that temporal modulation surpasses both limits for synchronized pulses, leaving open what universal causal laws govern arbitrary linear time-varying (LTV) devices. Here we establish a unified operator-theoretic and physical-storage theory across electromagnetics, acoustics, and circuits. First, input-dependent spectral-ratio Rozanov metrics diverge arbitrarily above the static limit at \emph{every} arrival phase even for passive cavities with vanishing reflected-energy difference. Second, universal periodic and aperiodic LTV-to-LTI domination follows from terminal storage alone, yielding the exact water-filling pulse-energy floor for unknown arrivals. Third, for any causal passive LTV two-port matching an $RC$ load on $[0,T]$, we characterize the exact $\ell^1$-closure of attainable squared singular values ($\sum_j -\ln(1-p_j) \le 2T/(RC)$) and prove finite-window Bode--Fano bounds; within the single-capacitor switched-transformer architecture, we solve the bounded-coupling bang-bang optimum and $K=1/(RC)$ transition, and we construct a pumped slab with contractive carrier reflection yet non-passive sideband power. Key deductions and supporting results are verified in Lean.\footnotemark[2]
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{Public chronology (all times UTC).\\
+2026-12-14, 01:11 UTC --- v1 (GitHub, first public release): PDF and \LaTeX{} source posted (\url{https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits}).\\
+2026-12-14, 01:14 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25172409}{doi:10.5281/zenodo.25172409} (latest version at \href{https://doi.org/10.5281/zenodo.25172408}{doi:10.5281/zenodo.25172408}).\\
+2026-12-14, 01:18 UTC --- v1 (Hexagon Math): Submitted as \href{https://hexagonmath.org/2612.01883v1}{hexagon:2612.01883v1} (published live at 14:00 UTC the same day).\\
+2026-12-14, 10:13 UTC --- Lean 4 formalization (GitHub tag \texttt{v2.01}): Added verified Lean 4 formalization (\url{https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/v2.01/lean}).\\
+2026-12-14, 15:10 UTC --- Lean 4 formalization (GitHub tag \texttt{v2.02}): Extended verified Lean 4 formalization (\url{https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/v2.02/lean}).\\
+2026-12-17, 21:45 UTC --- v2 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25348987}{doi:10.5281/zenodo.25348987} (adds the Lean statement to the Abstract and page~1).\\
+2026-12-20 --- v3 (registry link added; mathematics unchanged): Zenodo \href{https://doi.org/10.5281/zenodo.25451933}{doi:10.5281/zenodo.25451933}, GitHub \url{https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/v3} (\href{https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/main/timestamps}{timestamp proofs} on GitHub).}
+\footnotetext[2]{We verify the exact broadband water-filling infimum, holomorphic outer Schur realization, and Poisson boundary attenuation convergence theorem together with supporting proof steps in Lean~4. We checked only the broadband water-filling and outer Schur realization theorem (at tag~\texttt{v2.02}) locally with \texttt{lake comparator} using \texttt{nanoda}~0.4.32 (zero custom axioms). Palomar registered that result at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000328&version=1} with Lean source at \url{https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/v2.02/lean} --- Details: the compared theorem proves the mathematical core of Theorem~\ref{thm:waterfilling} for every measurable $W \ge 0$ with $0 < \int_0^\infty W(u)\,du < \infty$ and every $\tau > 0$: the unique level $\lambda > 0$ in~\eqref{eq:waterfill-lambda}; the bound $\int_0^\infty \min(W(u), \lambda/u^2)\,du \le \int_0^\infty W(u)e^{-2g(u)}\,du$ for every measurable $g \ge 0$ with $\int_0^\infty g(u)\,du/u^2 \le \pi\tau$, with equality at $g = g^*$; and, for $r$ in~\eqref{eq:outer-schur}, holomorphy with $r \ne 0$ and $|r| \le 1$ on $\Re s > 0$, the slope $(\Re r(\sigma) + 1)/\sigma \to 2\tau$ as $\sigma \downarrow 0$, the boundary limit $|r(\sigma + i\omega)| \to e^{-g^*(\omega)}$ at every $\omega > 0$ where $W$ is continuous, and $\int_0^\infty W(u)|r(\sigma + iu)|^2\,du \to E_{\mathrm{ref, min}}(W;\tau)$ as $\sigma \downarrow 0$ when $W$ is continuous almost everywhere. The reduction through Theorem~\ref{thm:lti-dom}, the identification $W = \frac{1}{\pi}|\hat{f}|^2$, and the positive-real admittance step are not formalized. Tag \texttt{v2.01} also contains kernel-checked Lean proofs of supporting steps from Sections~\ref{sec:breakdown}, \ref{sec:lti-dom}, and~\ref{sec:bode-fano}--\ref{sec:active}, outside the comparator check.}
+\setcounter{footnote}{2}
+
+\section{Introduction and Summary of Main Results}\label{sec:intro}
+
+\subsection{Background and Motivation}\label{subsec:background}
+
+Two foundational causality sum rules anchor classical linear time-invariant (LTI) wave and circuit engineering (Figure~\ref{fig:overview}):
+
+\begin{figure}[p]
+\centering
+\providecolor{failsK}{RGB}{204,58,52}
+\providecolor{holdsK}{RGB}{20,130,85}
+\providecolor{archBlue}{RGB}{34,94,168}
+\providecolor{archAmber}{RGB}{196,112,18}
+\providecolor{archTeal}{RGB}{16,128,136}
+\providecolor{archSlate}{RGB}{90,98,110}
+\begin{tikzpicture}
+\begin{axis}[
+  name=axA,
+  width=13.00cm, height=5.15cm,
+  scale only axis,
+  xmin=0, xmax=2.0,
+  ymin=-17.5, ymax=32.5,
+  xtick={0, 0.5, 1.0, 1.5, 2.0},
+  xticklabels={$0$, $\pi/2$, $\pi$, $3\pi/2$, $2\pi$},
+  ytick={-15, -10, -5, 0, 10, 20, 30},
+  yticklabels={$-15$, $-10$, $-5$, $0$, $+10$, $+20$, $+30$},
+  xlabel={Pulse arrival phase $\phi$},
+  ylabel={Normalized integral ($\times \pi d$)},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\footnotesize},
+  tick label style={font=\footnotesize},
+  grid=major, grid style={black!10},
+  legend style={font=\tiny, at={(0.50,0.555)}, anchor=center, fill=white, fill opacity=0.96,
+                draw=black!25, rounded corners=2pt, inner sep=1.6pt, row sep=0.05pt,
+                cells={anchor=west}, legend columns=2, column sep=4pt},
+  title={(a) Wave absorption (Thms.~\ref{thm:filled-band}--\ref{thm:waterfilling}): spectral ratio vs.\ energy ($\delta = 10^{-3}$)},
+  title style={font=\footnotesize\bfseries, anchor=south west, at={(0,1.02)}},
+  clip=true,
+]
+  \addplot[draw=none, fill=holdsK!14, forget plot]
+    coordinates {(0,0) (2.0,0) (2.0,1.0) (0,1.0)} \closedcycle;
+  \addplot[draw=none, fill=failsK!08, forget plot]
+    coordinates {(0,18.3896) (2.0,18.3896) (2.0,32.5) (0,32.5)} \closedcycle;
+
+  \addplot[failsK, line width=1.65pt]
+    coordinates {(0.0000,26.4634) (0.0156,26.3580) (0.0312,26.1186) (0.0469,25.7561) (0.0625,25.2877) (0.0781,24.7349) (0.0938,24.1225) (0.1094,23.4762) (0.1250,22.8217) (0.1406,22.1830) (0.1562,21.5821) (0.1719,21.0382) (0.1875,20.5675) (0.2031,20.1830) (0.2188,19.8950) (0.2344,19.7105) (0.2500,19.6338) (0.2539,19.6317) (0.2656,19.6663) (0.2812,19.8066) (0.2969,20.0507) (0.3125,20.3915) (0.3281,20.8188) (0.3438,21.3198) (0.3594,21.8782) (0.3750,22.4751) (0.3906,23.0884) (0.4062,23.6943) (0.4219,24.2671) (0.4375,24.7812) (0.4531,25.2120) (0.4688,25.5379) (0.4844,25.7419) (0.5000,25.8131) (0.5156,25.7477) (0.5312,25.5495) (0.5469,25.2293) (0.5625,24.8043) (0.5781,24.2960) (0.5938,23.7290) (0.6094,23.1290) (0.6250,22.5215) (0.6406,21.9305) (0.6562,21.3780) (0.6719,20.8829) (0.6875,20.4615) (0.7031,20.1268) (0.7188,19.8888) (0.7344,19.7545) (0.7500,19.7282) (0.7656,19.8111) (0.7812,20.0020) (0.7969,20.2964) (0.8125,20.6873) (0.8281,21.1647) (0.8438,21.7153) (0.8594,22.3230) (0.8750,22.9687) (0.8906,23.6304) (0.9062,24.2840) (0.9219,24.9041) (0.9375,25.4647) (0.9531,25.9413) (0.9688,26.3123) (0.9844,26.5605) (1.0000,26.6748) (1.0156,26.6514) (1.0312,26.4937) (1.0469,26.2125) (1.0625,25.8246) (1.0781,25.3516) (1.0938,24.8181) (1.1094,24.2496) (1.1250,23.6717) (1.1406,23.1084) (1.1562,22.5814) (1.1719,22.1099) (1.1875,21.7029) (1.2031,21.3749) (1.2188,21.1402) (1.2344,21.0059) (1.2500,20.9760) (1.2656,21.0519) (1.2812,21.2322) (1.2969,21.5127) (1.3125,21.8862) (1.3281,22.3428) (1.3438,22.8693) (1.3594,23.4495) (1.3750,24.0645) (1.3906,24.6922) (1.4062,25.3087) (1.4219,25.8884) (1.4375,26.4056) (1.4531,26.8359) (1.4688,27.1576) (1.4844,27.3537) (1.5000,27.4134) (1.5156,27.3329) (1.5312,27.1161) (1.5469,26.7739) (1.5625,26.3234) (1.5781,25.7863) (1.5938,25.1872) (1.6094,24.5519) (1.6250,23.9059) (1.6406,23.2735) (1.6562,22.6765) (1.6719,22.1342) (1.6875,21.6628) (1.7031,21.2753) (1.7188,20.9821) (1.7344,20.7901) (1.7500,20.7037) (1.7656,20.7243) (1.7812,20.8507) (1.7969,21.0787) (1.8125,21.4013) (1.8281,21.8085) (1.8438,22.2874) (1.8594,22.8218) (1.8750,23.3927) (1.8906,23.9784) (1.9062,24.5548) (1.9219,25.0964) (1.9375,25.5777) (1.9531,25.9742) (1.9688,26.2642) (1.9844,26.4309) (2.0000,26.4634)};
+  \addlegendentry{Spectral ratio $J(\phi)/(\pi d) \in [19.63, 27.41]$}
+
+  \addplot[failsK, densely dashed, line width=1.15pt]
+    coordinates {(0,18.3896) (2.0,18.3896)};
+  \addlegendentry{Analytic LB $= 18.39\times$ (Thm.~\ref{thm:filled-band})}
+
+  \addplot[holdsK, densely dashed, line width=1.25pt]
+    coordinates {(0,1.0) (2.0,1.0)};
+  \addlegendentry{Static Rozanov limit $= 1.00\times$}
+
+  \addplot[holdsK, line width=1.55pt]
+    coordinates {(0,0.7209) (2.0,0.7209)};
+  \addlegendentry{In-band carrier $= 0.721\times$ ($\le 1\times$, Thm.~\ref{thm:lti-dom})}
+
+  \addplot[archBlue, dashdotted, line width=1.55pt]
+    coordinates {(0,-13.4074) (2.0,-13.4074)};
+  \addlegendentry{Power-before-log mean $= -13.41\times$}
+
+  \node[font=\scriptsize, text=failsK!90!black, anchor=north west, fill=white, fill opacity=0.92,
+        text opacity=1, inner sep=1.4pt, rounded corners=1pt] at (axis cs:0.04, 31.6)
+    {\textbf{Apparent breakdown:} $>19.6\times$ static at \emph{every} $\phi$ ($>1{,}911\times$ at $\delta=10^{-5}$, Thm.~\ref{thm:full-wavelength})};
+
+  \node[font=\scriptsize, text=holdsK!90!black, anchor=north east, fill=white, fill opacity=0.92,
+        text opacity=1, inner sep=1.3pt, rounded corners=1pt] at (axis cs:1.96, -3.2)
+    {Passive energy band $[0, 1]\times$ (Thm.~\ref{thm:lti-dom})};
+  \draw[->, >=Latex, line width=0.75pt, holdsK!90!black] (axis cs:1.62, -2.9) -- (axis cs:1.62, 0.35);
+
+  \node[font=\scriptsize, text=archBlue!90!black, anchor=south east, fill=white, fill opacity=0.92,
+        text opacity=1, inner sep=1.4pt, rounded corners=1pt] at (axis cs:1.96, -12.4)
+    {Averaging reflected energy \emph{before} $\ln$: drops to $-13.41\times$ (no net energy gain)};
+\end{axis}
+
+\begin{axis}[
+  name=axB,
+  at={(axA.below south west)}, anchor=above north west, yshift=-0.42cm,
+  width=13.00cm, height=5.55cm,
+  scale only axis,
+  xmode=log,
+  xmin=0.42, xmax=18000,
+  ymin=0.0, ymax=1.18,
+  xtick={0.5, 1, 2, 4, 10, 40, 1000, 10000},
+  xticklabels={$0.5$, $1$, $2$, $4$, $10$, $40$, $10^3$, $10^4$},
+  ytick={0.0, 0.2, 0.4, 0.6, 0.8, 1.0},
+  yticklabels={$0.0$, $0.2$, $0.4$, $0.6$, $0.8$, $1.0$},
+  xlabel={Source coupling cap $K/\alpha$ ($\alpha = 1/(RC) = 1$, horizon $T = 3$)},
+  ylabel={Optimal $n$-th mode efficiency $p_n^*(T,K)$},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\footnotesize},
+  tick label style={font=\footnotesize},
+  grid=major, grid style={black!10},
+  legend style={font=\tiny, at={(0.985,0.02)}, anchor=south east, fill=white, fill opacity=0.96,
+                draw=black!25, rounded corners=2pt, inner sep=1.4pt, row sep=-0.3pt,
+                cells={anchor=west}, legend columns=2, column sep=3pt},
+  title={(b) Broadband $RC$ matching (Thms.~\ref{thm:hs-sv}--\ref{thm:bangbang}): $K=\alpha$ transition \& optima},
+  title style={font=\footnotesize\bfseries, anchor=south west, at={(0,1.02)}},
+  clip=true,
+]
+  \addplot[draw=none, fill=failsK!11, forget plot]
+    coordinates {(0.42,0) (1.0,0) (1.0,1.18) (0.42,1.18)} \closedcycle;
+  \addplot[failsK!75!black, densely dashed, line width=1.05pt, forget plot]
+    coordinates {(1.0,0) (1.0,1.18)};
+
+  \addplot[failsK, dotted, line width=1.45pt]
+    coordinates {(0.420,0.83317) (0.450,0.85612) (0.500,0.88889) (0.560,0.92045) (0.630,0.94847) (0.710,0.97124) (0.800,0.98765) (0.900,0.99723) (1.000,1.00000)};
+  \addlegendentry{Mismatch cap $\frac{4\alpha K}{(\alpha+K)^2}$ ($K<\alpha$)}
+
+  \addplot[holdsK, line width=1.60pt, mark=*, mark size=2.0pt]
+    coordinates {(0.5,0.66979) (1,0.86587) (2,0.95942) (4,0.98627) (10,0.99443) (40,0.99685) (10000,0.99752)};
+  \addlegendentry{$n=1$ ($1-e^{-6} = 0.998$)}
+
+  \addplot[archTeal, line width=1.50pt, mark=diamond*, mark size=2.3pt]
+    coordinates {(0.5,0.36615) (1,0.55964) (2,0.73318) (4,0.84205) (10,0.90742) (40,0.93856) (10000,0.95013)};
+  \addlegendentry{$n=2$ ($1-e^{-3} = 0.950$)}
+
+  \addplot[archBlue, line width=1.60pt, mark=square*, mark size=2.0pt]
+    coordinates {(0.5,0.20075) (1,0.34073) (2,0.50747) (4,0.65143) (10,0.76684) (40,0.83528) (10000,0.86443)};
+  \addlegendentry{$n=3$ ($1-e^{-2} = 0.865$)}
+
+  \addplot[archAmber, line width=1.45pt, mark=triangle*, mark size=2.2pt]
+    coordinates {(0.5,0.12052) (1,0.21691) (2,0.35204) (4,0.49480) (10,0.63434) (40,0.73109) (10000,0.77649)};
+  \addlegendentry{$n=4$ ($1-e^{-3/2} = 0.777$)}
+
+  \addplot[archSlate, densely dashed, line width=1.35pt, mark=o, mark size=2.0pt, mark options={solid}]
+    coordinates {(0.5,0.07876) (1,0.14657) (2,0.25169) (4,0.37941) (10,0.52507) (40,0.63994) (10000,0.69829)};
+  \addlegendentry{$n=5$ ($1-e^{-6/5} = 0.699$)}
+
+  \addplot[only marks, mark=square, mark size=3.3pt, line width=1.2pt, failsK]
+    coordinates {(4.0,0.47364)};
+  \addlegendentry{Const.\ $\kappa\equiv 4$ ($p_3 = 0.474$)}
+
+  \draw[->, >=Latex, line width=1.15pt, holdsK!95!black]
+    (axis cs:4.0, 0.495) -- (axis cs:4.0, 0.625);
+  \node[font=\tiny\bfseries, text=holdsK!90!black, anchor=east, fill=white, fill opacity=0.94,
+        text opacity=1, inner sep=1.1pt, rounded corners=1pt] at (axis cs:3.75, 0.575)
+    {$+37.5\%$};
+
+  \node[font=\scriptsize, text=failsK!90!black, align=left, anchor=north west, fill=white, fill opacity=0.92,
+        text opacity=1, inner sep=1.4pt, rounded corners=1pt] at (axis cs:0.44, 1.158)
+    {\textbf{Weak coupling $K < \alpha$} (Cor.~\ref{cor:weak-cap}): $p_1^* < 4\alpha K/(\alpha+K)^2$};
+
+  \node[font=\tiny, text=failsK!85!black, anchor=west, fill=white, fill opacity=0.92,
+        text opacity=1, inner sep=1.1pt, rounded corners=1pt] at (axis cs:1.08, 1.045)
+    {Transition $K=\alpha$};
+
+  \node[font=\scriptsize, text=archBlue!90!black, align=right, anchor=east, fill=white, fill opacity=0.92,
+        text opacity=1, inner sep=1.4pt, rounded corners=1pt] at (axis cs:15500, 0.54)
+    {Unconstrained LTV\\[-1pt]ceiling $1 - e^{-2\alpha T/n}$\\[-1pt](Theorem~\ref{thm:converse})};
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Universal causal limits across time-varying wave absorption and broadband matching.}
+(a)~Passive PEC-backed cavity ($d = \pi/2$, Ohmic sheet $G(t) = 1 + \frac{4}{5}\cos t$, $\delta = 10^{-3}$; $512$-phase fixed-order quadrature). The input-dependent spectral-ratio metric $J(\phi)/(\pi d)$ stays above $19.63\times$ the static Rozanov limit at \emph{every} arrival phase $\phi$ (strictly above the certified analytical lower bound $18.39\times$ of Theorem~\ref{thm:filled-band}, reaching $>1{,}911\times$ at $\delta = 10^{-5}$ in Theorem~\ref{thm:full-wavelength} with relative energy difference $2.15\%$), whereas physical energy conservation (Theorem~\ref{thm:lti-dom}) bounds the full-axis carrier integral ($\approx 0.9999\times \le 1\times$; in-band pulse-interval value $0.721\times$) and drives the arrival-mean power-before-log score sharply negative ($-13.41\times$; \S\ref{subsec:breakdown-num}).
+(b)~Exact $256$-bit interval-arithmetic optima $p_n^*(T, K)$ for single-capacitor switched-transformer $RC$ matching ($\alpha = 1/(RC) = 1$, $T = 3$, modes $n = 1,\dots,5$; Theorem~\ref{thm:bangbang} and Table~\ref{tab:optima}). Below the critical threshold $K = \alpha$ (shaded red; Corollary~\ref{cor:weak-cap}), every finite-horizon schedule stays strictly beneath the static impedance-mismatch cap $4\alpha K/(\alpha+K)^2$; above $K = \alpha$, bang-bang switching lifts third-mode efficiency at $K = 4$ by $+37.5\%$ over constant coupling $\kappa \equiv 4$ ($0.474 \to 0.651$) and converges smoothly to the exact unconstrained LTV supremum $1 - e^{-2\alpha T/n}$ (Theorem~\ref{thm:converse}).}
+\label{fig:overview}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Rozanov's absorber bound (2000) \cite{Roz00}.} For a passive, causal, LTI planar slab of thickness $d$ and static relative permeability $\mu_s$ backed by a perfect electric conductor (PEC), the normal-incidence reflection coefficient $R(\lambda)$ satisfies
+\[
+  \int_0^\infty \bigl|\ln|R(\lambda)|\bigr|\,d\lambda \;\le\; 2\pi^2 \mu_s d,
+\]
+with direct acoustic analogues governed by static bulk compliance behind a rigid backing \cite{YCFS17,ZHHBKH26}.
+\item \textbf{The Bode--Fano matching bound (1945, 1950) \cite{Bode45,Fano50a,Fano50b}.} For any lossless, causal, passive LTI matching network connecting a resistive source to a parallel $RC$ load (or dual series $RL$ load), the input reflection coefficient $\Gamma(\omega)$ satisfies
+\[
+  \int_0^\infty \ln\frac{1}{|\Gamma(\omega)|}\,d\omega \;\le\; \frac{\pi}{RC}.
+\]
+\end{enumerate}
+
+Over the past decade, and accelerating sharply through 2024--2026, wave engineers demonstrated that breaking time-translation invariance circumvents both classical bounds. Single-shot temporal switching beyond Bode--Fano and Rozanov \cite{SH18,FSH22} was followed by periodic (Floquet) temporal modulation of lossy and reactive slabs \cite{HM24}, experimental broadband super-absorption using a periodically switched resistive sheet over a grounded spacer \cite{CHM25}, aperiodic varactor modulation matching prescribed pulses beyond Bode--Fano at a DC-bias cost \cite{OSEAM26}, and---most recently---experimental varactor-loaded mushroom metasurface absorption reporting an effective Rozanov integral exceeding twice the static limit via slow periodic capacitive modulation \cite{WLMW26}. Related works examined nonreciprocal LTI cavities \cite{MSA19}, non-PEC LTI absorber sum rules \cite{FSH23}, passive switched temporal absorbers \cite{Ipl26}, hyperbolic tuning budgets for reconfigurable multi-state networks \cite{NHS26}, broadband scattering bounds for heterogeneous obstacles and cloaks \cite{SGK07,MA13}, and single-frequency Floquet energy balance in subwavelength resonator arrays \cite{HR25}. As emphasized in recent comprehensive reviews \cite{MM26}, temporal modulation mixes frequencies via two-frequency convolution and breaks single-frequency passivity and Herglotz analyticity, leaving open what \emph{universal} causal laws govern arbitrary linear time-varying (LTV) absorbers and matching networks.
+
+\begin{table}[!t]
+\centering
+\caption{Comparison with prior causal wave-absorption and broadband-matching limits across static, synchronized, active, and arbitrary unknown-arrival LTV regimes.}
+\label{tab:literature}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Work & System class & Evaluation regime & Main limit / relation to this paper \\
+\midrule
+Bode (1945), Fano (1950), Youla (1964) \cite{Bode45,Fano50a,Fano50b,You64} & Passive LTI matching & Steady-state tone reflection & Classical $\int_0^\infty \ln(1/|\Gamma|)\,d\omega \le \pi/(RC)$; extended here to arbitrary nonreciprocal aperiodic LTV on $[0,T]$ (Thms.~\ref{thm:hs-sv}--\ref{thm:prescribed-pulse}, Cor.~\ref{cor:bode-fano}; bounded coupling in Thms.~\ref{thm:bangbang}--\ref{thm:fredholm}). \\
+Rozanov (2000), Yang et al.\ (2017), Zhang et al.\ (2026) \cite{Roz00,YCFS17,ZHHBKH26} & Passive LTI EM \& acoustic slabs & Steady-state reflection $R(\lambda)$ & Static thickness/compliance sum rule; shown here to bind \emph{all} unknown-arrival passive LTV absorbers (Thms.~\ref{thm:lti-dom}--\ref{thm:waterfilling}). \\
+Shlivinski \& Hadad (2018), Firestein et al.\ (2022), Hayran \& Monticone (2024) \cite{SH18,FSH22,HM24} & Switched \& periodic slabs / lines & Synchronized short pulses & Surpass static bounds for synchronized arrivals; compatible with our unknown-arrival ceilings and prescribed-pulse law (Thm.~\ref{thm:prescribed-pulse}). \\
+Ciabattoni, Hayran \& Monticone (2025) \cite{CHM25} & Switched passive resistive sheet & Genuine total energy (all sidebands), sync.\ pulse & Derives flat-band LTI variational bound (Eqs.~7--9); we prove universal LTV-to-LTI domination and arbitrary-$W$ water-filling (Thms.~\ref{thm:lti-dom}--\ref{thm:waterfilling}). \\
+Olguin-Lopez et al.\ (2026) \cite{OSEAM26} & Actively pumped varactor matcher & Prescribed pulse matching & Uses external pump power beyond reverse-passive (H1)--(H2); separated cleanly from passive LTV bounds (Thms.~\ref{thm:hs-sv}--\ref{thm:fredholm}). \\
+Wang, Li, Mirmoosa \& Wang (2026) \cite{WLMW26} & Slow periodic varactor metasurface & Input-dependent $\Gamma_{\mathrm{eff}} = V_{\mathrm{ref}}/V_{\text{inc}}$ & Explicitly defines $\Gamma_{\mathrm{eff}}$; Thms.~\ref{thm:filled-band}--\ref{thm:full-wavelength} prove this metric is operationally unbounded at every phase without net energy gain. \\
+\textbf{This paper} & \textbf{Arbitrary passive LTV \& pumped slabs} & \textbf{All-arrival metrics, unknown-arrival energy, finite-$[0,T]$ matching} & \textbf{Metric breakdown (Thms.~\ref{thm:filled-band}--\ref{thm:full-wavelength}); aperiodic LTI domination \& water-filling (Thms.~\ref{thm:lti-dom}--\ref{thm:waterfilling}); exact HS classification, bang-bang $p_n^*$, \& pumped slab (Thms.~\ref{thm:hs-sv}--\ref{thm:pumped-slab}).} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Precise Attribution to Closest Prior Work}\label{subsec:attribution}
+
+Careful inspection of the primary literature reveals distinct evaluation regimes that must be separated sharply (Table~\ref{tab:literature}):
+\begin{itemize}
+\item \textbf{Input-dependent spectral ratios.} Wang, Li, Mirmoosa, and Wang \cite{WLMW26} (Eqs.~7--10) explicitly define and acknowledge an input-dependent effective reflection coefficient $\Gamma_{\mathrm{eff}}(\omega;\phi) = V_{\mathrm{ref}}(\omega)/V_{\text{inc}}(\omega)$ evaluated for a prescribed Gaussian pulse at an optimized arrival phase $\phi$. Our Section~\ref{sec:breakdown} does not contradict their reported Gaussian measurements; rather, it resolves the operational question of whether $\int_0^\infty -\ln|\Gamma_{\mathrm{eff}}(\omega;\phi)|\,d\omega/\omega^2$ can serve as a universal broadband absorption metric even after minimizing over all arrival phases.
+\item \textbf{Total reflected energy and LTI variational bounds.} Ciabattoni, Hayran, and Monticone \cite{CHM25} (Eqs.~5--9) evaluate \emph{genuine total reflected energy summed over all scattered harmonics} for a synchronized pulse arrival, and in Eqs.~7--9 already derive the flat-spectrum LTI variational bound for a band-limited pulse. Related LTI water-filling spectral allocations also appear in passive acoustic resonator optimization \cite{HLKN26}. Our Sections~\ref{sec:lti-dom}--\ref{sec:waterfilling} establish the missing \emph{LTV-to-LTI domination theorem} proving that unknown-arrival and arrival-averaged energy across \emph{all} periodic and arbitrary aperiodic passive LTV devices obeys the exact LTI limit, and extend the sharp infimum to arbitrary spectra $W(\omega)$ and exact same-spacer backings.
+\item \textbf{Control, network synthesis, and sensitivity integrals.} Classical dissipativity and passive LTV state-space synthesis \cite{You64,Wil72a,Wil72b,AV73,AM74}, continuous-time LTV and linear time-periodic (LTP) analogues of Bode's feedback sensitivity integral \cite{Igl01,Igl02,SB05}, rational waterbed identities \cite{FL85}, and finite-time thermodynamic work extraction in port-Hamiltonian systems and $RC$ circuits \cite{DS14} provide essential conceptual context; our Sections~\ref{sec:bode-fano}--\ref{sec:bounded-coupling} establish a distinct finite-horizon two-port energy-transfer theory characterizing the exact singular-value spectrum of passive LTV matching into a reactive load, cleanly separated from actively pumped varactor matching of prescribed pulses \cite{OSEAM26}.
+\end{itemize}
+
+\subsection{Overview of Main Theorems}\label{subsec:overview}
+
+Our results resolve the fundamental limits of time-varying absorption and broadband matching across six sharp, mutually reinforcing groups of theorems:
+\begin{enumerate}
+\item \textbf{All-Arrival Breakdown of Spectral-Ratio Rozanov Metrics (Theorems~\ref{thm:filled-band}--\ref{thm:full-wavelength}).} For a fixed passive PEC-backed vacuum cavity with a strictly dissipative periodic Ohmic sheet $G(t) = g + b\cos t > 0$, we construct both single-filled-band pulses and finite-duration, nowhere-zero-spectrum real pulses over $(0,\infty)$ whose signed log-reflection integral diverges as $\inf_\phi J(\phi) \ge c_0/\delta - O(\ln(1/\delta)) \to +\infty$ uniformly at \emph{every} arrival phase $\phi$, while the uniform reflected-energy difference relative to the unmodified reference pulse vanishes as $O(\sqrt{\delta})$.
+\item \textbf{Universal Aperiodic and Periodic LTI Domination (Theorems~\ref{thm:lti-dom}--\ref{thm:matrix-storage}).} Under terminal magnetic or acoustic compliance storage alone---covering arbitrary periodic or aperiodic passive LTV modulations---weak-operator translation averaging yields a passive LTI comparison scattering function $r(s)$ satisfying $\Re[(1-r)/(1+r) - (\bar{\tau} s)^{-1}] \ge 0$ (and $\Re[(1-r)/(1+r) - \coth(sd)] \ge 0$ for a passive sheet on a fixed vacuum spacer $d$), with a multi-polarization matrix generalization $\int_0^\infty -\ln|\det R(iu)|\,du/u^2 \le \pi\tr M$ (Proposition~\ref{prop:floquet-obstruction} explains why naively forming a determinant over Floquet sidebands at a common DC anchor fails even for static lossy sheets).
+\item \textbf{Exact Sharp Water-Filling Pulse-Energy Infimum (Theorem~\ref{thm:waterfilling}).} For every incident pulse with spectral energy density $W(u)$, the worst-arrival and arrival-averaged reflected energy across all passive LTV devices obeying terminal storage $\tau$ is bounded below by $\int_0^\infty \min(W(u),\lambda/u^2)\,du$, attained sharply by an explicit outer Schur function.
+\item \textbf{Exact Finite-Horizon Singular-Value Classification and Nonreciprocal LTV Bode--Fano (Theorems~\ref{thm:hs-sv}--\ref{thm:prescribed-pulse}).} For any causal passive LTV two-port matching network feeding a parallel $RC$ load on $[0,T]$---without reciprocity, periodicity, or smoothness---the transmission operator $F$ is automatically Hilbert--Schmidt with squared singular values obeying $\sum_j -\ln(1-p_j) \le 2T/(RC)$ (or $2\int_0^T dt/(RC(t))$). This characterizes the exact $\ell^1$-closure of attainable squared singular-value lists via an ideal switched transformer with one capacitor, yielding the sharp $n$-mode efficiency supremum $1 - e^{-2T/(nRC)}$, exact finite-window scalar ($\le \pi/(RC)$) and multi-harmonic transmission-Gram ($\le 4\pi/(RC)$) Bode--Fano bounds, and---in sharp contrast---the exact delivered-energy supremum $\int_0^T (1 - e^{-2\alpha(T-u)})|f(u)|^2\,du$ (with $\alpha := 1/(RC)$) for a single prescribed real pulse $f$.
+\item \textbf{Exact Bounded-Coupling Bang-Bang Optimum and Weak-Coupling Phase Transition in the Single-Capacitor Architecture (Theorem~\ref{thm:bangbang}, Corollary~\ref{cor:weak-cap}, and Theorem~\ref{thm:fredholm}).} Within the single-capacitor switched-transformer model~\eqref{eq:switched-tf} under bounded coupling $0 \le \kappa(t) \le K$, Pr\"ufer-angle shooting gives the exact deterministic bang-bang schedule and characterizes the optimal $n$-th squared singular value $p_n^*(T,K)$ as the unique root of an explicit transcendental equation $T_n(p) = T$ for every $n \ge 1$, exposing an exact transition at $K = \alpha$: for $K < \alpha$, no finite-horizon schedule in~\eqref{eq:switched-tf} can reach the static mismatch ceiling $4\alpha K/(\alpha+K)^2$, whereas for $K \ge \alpha$ every $p \in (0,1)$ is attainable at finite $T$. Meanwhile, the exact finite-time Fredholm determinant (Theorem~\ref{thm:fredholm}) proves that constant coupling $\kappa \equiv K$ uniquely maximizes the total logarithmic matching budget, creating a sharp constant-versus-bang-bang dichotomy.
+\item \textbf{Active Parametric Waterbed and Exact Pumped Maxwell Medium (Proposition~\ref{prop:waterbed} and Theorem~\ref{thm:pumped-slab}).} When passivity fails (active varactors or modulated $\mu(t)$), a classical rational scalar waterbed identity applied to the Floquet carrier equates attenuation excess to parametric gain $|r(iu)| > 1$ on the complement of the attenuation set, while an exactly solvable impedance-matched medium $\varepsilon(t)=\mu(t)=n(t)=1+b\cos u$ proves that contractive carrier reflection $|r(i\omega)| \le 1$ does not imply passivity (for $d \notin \pi\mathbb{Z}$) and exhibits carrier DC half-slope $d + \frac{b^2}{4}\sin(2d) \neq d\langle n\rangle_t$.
+\end{enumerate}
+
+\section{All-Arrival Breakdown of Input-Dependent Effective-Reflection Metrics}\label{sec:breakdown}
+
+Normalize exterior wave impedance and wave speed to unity ($Z_0 = c = 1$). Consider normal incidence on a vacuum spacer of thickness $d = \pi/2$ backed by a PEC at $z = d$, with a scalar time-local resistive sheet of strictly positive periodic conductance $G(t) = g + b\cos t > 0$ ($0 < b < \min(g,1)$) at the entrance $z = 0$. Let $x(t)$ and $y(t)$ denote incident and reflected amplitudes in $z < 0$, and $v(t) = x(t) + y(t)$ the tangential entrance electric field. With round-trip delay $2d = \pi$ and operator $D = (I - \mathcal{T}_\pi)/2$ (where $(\mathcal{T}_\pi w)(t) = w(t-\pi)$), eliminating the forward cavity wave $w$ ($v = (I - \mathcal{T}_\pi)w$, $2w = 2x - Gv$) yields the exact causal delay-algebraic equation
+\begin{equation}\label{eq:cavity-dae}
+  v \;=\; D(2x - Gv), \qquad (2 + G(t))v(t) \;=\; 2x(t) - 2x(t-\pi) + G(t-\pi)v(t-\pi).
+\end{equation}
+Because $G(t) > 0$ is instantaneously dissipative and the delayed feedback gain satisfies
+\[
+  \sup_t \frac{G(t-\pi)}{2 + G(t)} \;=\; \frac{g+b}{2+g-b} \;<\; 1 \qquad (0 < b < \min(g,1)),
+\]
+the scattering operator $S : x \mapsto y = v - x$ is causal, exponentially stable, and contractive on $L^2(\mathbb{R})$.
+
+Under Fourier convention $\hat{f}(u) = \int_{-\infty}^\infty f(t)e^{-iut}\,dt$ (synthesis $e^{iut}$), denote by $H_j(u)$ the Floquet reflection transfer from input frequency $u + j$ to output frequency $u$, and set $E(u) = (1 - e^{-i\pi u})/2$ and $O(u) = 1 - E(u) = (1 + e^{-i\pi u})/2$. Demodulating the common arrival phase factor $e^{iu\phi}$ from a time-shifted real pulse $x_\phi(t) = x(t + \phi)$ multiplies the $j$-th shifted input component by $e^{ij\phi}$ relative to the carrier, giving the input-dependent effective reflection ratio
+\begin{equation}\label{eq:gamma-eff}
+  \Gamma_{\mathrm{eff}}(u;\phi) \;=\; \frac{Y_\phi(u)}{X_\phi(u)} \;=\; \sum_{j \in \mathbb{Z}} H_j(u)\, e^{ij\phi}\,\frac{X(u+j)}{X(u)}.
+\end{equation}
+
+\begin{theorem}[Filled-Band All-Arrival Divergence]\label{thm:filled-band}
+Fix $g = 1$, $b = 4/5$ in~\eqref{eq:cavity-dae}, and let $a = 4/5$. For every $0 < \delta \le 0.01$, there exists a real finite-energy pulse whose positive-frequency spectrum is supported on the single filled interval $[\delta, 1 + 2\delta]$ with no interior holes or zeros, such that for every arrival phase $\phi \in [0, 2\pi)$,
+\begin{equation}\label{eq:filled-band-lb}
+  J(\phi) \;:=\; \int_\delta^{1+2\delta} \ln\frac{1}{|\Gamma_{\mathrm{eff}}(u;\phi)|}\,\frac{du}{u^2} \;\ge\; \frac{-\ln(1 - a^2/2)}{4\delta} - \frac{b\pi}{4}\ln\frac{1}{4\delta} - 2\ln 3 \;\longrightarrow\; +\infty \quad (\delta \to 0),
+\end{equation}
+exceeding $18\times$ the static Rozanov bound $\pi d = \pi^2/2$ at $\delta = 0.001$ uniformly in $\phi$. Meanwhile, the pulse differs in $L^2$ from the unit-amplitude flat-band pulse on $(0,1)$ by $O(\sqrt{\delta})$, so the reflected-energy difference relative to that unmodified reference pulse vanishes as $O(\sqrt{\delta})$ uniformly over all arrivals.
+\end{theorem}
+
+\begin{proof}
+Splitting the periodic envelope of $v$ into even and odd frequency-shift parities turns $D$ into multiplication by $E$ on even shifts and $O$ on odd shifts, while $b\cos t$ swaps parity. Solving the resulting pointwise $2\times 2$ system for the even-output voltage block gives
+\[
+  v_e(t) \;=\; \frac{2E(1+O)\,x_e(t) - 2bEO\cos t\,x_o(t)}{P - Q\cos^2 t}, \qquad P = 2 + EO,\quad Q = b^2 EO.
+\]
+Evaluating the elementary Fourier means of $(P - Q\cos^2 t)^{-1}$ and $\cos^2 t\,(P - Q\cos^2 t)^{-1}$ with principal roots $A = \sqrt{P}$ and $B = \sqrt{P-Q}$ yields the exact closed-form Floquet coefficients
+\begin{equation}\label{eq:floquet-closed}
+\begin{aligned}
+  H_0(u) + 1 &= \frac{2E(1+O)}{AB}, \qquad
+  H_1(u) = H_{-1}(u) = \frac{-2bEO}{B(A+B)}, \\
+  H_2(u) &= H_{-2}(u) = \bigl(H_0(u)+1\bigr)\frac{A-B}{A+B}.
+\end{aligned}
+\end{equation}
+Because $EO = (1 - e^{-2i\pi u})/4$ has $\Re(EO) \ge 0$, both $\Re A \ge \sqrt{2}$ and $\Re B \ge \sqrt{2}$, whence $|AB| \ge 2$ and $|B(A+B)| \ge 4$. Since $|E| \le \pi u/2$, $|O| \le 1$, and $|1+O| \le 2$ for $u > 0$, we obtain
+\[
+  |H_0(u) + 1| \;\le\; \pi u, \qquad |H_1(u)| \;\le\; \frac{b\pi u}{4}, \qquad |H_j(u)| \;\le\; 1 \quad (\forall j \in \mathbb{Z}),
+\]
+with $H_1(u) \neq 0$ strictly for $u \in (0, 1)$ and $|H_j| \le 1$ by narrowband energy contraction.
+
+Define $X(u)$ on $[\delta, 1+2\delta]$ (and $X(-u) = \overline{X(u)}$) by setting $X(u) = 1$ everywhere except on the three disjoint subintervals $(\delta, 2\delta)$, $(1-2\delta, 1-\delta)$, and $(1+\delta, 1+2\delta)$: for $u \in (\delta, 2\delta)$, set $k(u) = \lfloor 8(1 - \delta/u)\rfloor$ and $\beta(u) = k(u)\pi/2$, and prescribe
+\[
+  X(u) \;=\; \frac{2H_1(u)}{a H_0(u)}, \qquad X(1+u) \;=\; X(1-u) \;=\; e^{i\beta(u)}.
+\]
+On $(\delta, 2\delta)$, $|X(u)| \le \frac{\pi u}{2(1-\pi u)} < 1$ (since $a = b = 4/5$) and $X(u) \neq 0$. Moreover, the only occupied ladder shifts $u + j$ inside $\pm[\delta, 1+2\delta]$ are $j = 0, \pm 1$; by conjugate symmetry $X(u - 1) = \overline{X(1-u)} = e^{-i\beta(u)}$, so
+\[
+  \Gamma_{\mathrm{eff}}(u;\phi) \;=\; H_0(u) + \frac{H_1(u)\bigl(e^{i(\phi+\beta)} + e^{-i(\phi+\beta)}\bigr)}{2H_1(u)/(a H_0(u))} \;=\; H_0(u)\bigl[1 + a\cos(\phi + \beta(u))\bigr].
+\]
+Changing variables to $\lambda$-measure $du/u^2$, the four quadrature regions $k \in \{0, 1, 2, 3\}$ form one full $4$-quadrature cycle on $(\delta, 2\delta)$, each with equal $du/u^2$ measure $1/(8\delta)$ (total measure $1/(2\delta)$). For every $\phi \in [0, 2\pi)$, the elementary $4$-quadrature product identity
+\begin{equation}\label{eq:quad-id}
+\begin{aligned}
+  \prod_{r=0}^3 \bigl|1 + a\cos(\phi + r\pi/2)\bigr|
+  &\;=\; \bigl|(1 - a^2\cos^2\phi)(1 - a^2\sin^2\phi)\bigr| \\
+  &\;=\; 1 - a^2 + \frac{a^4}{4}\sin^2(2\phi) \;\le\; \left(1 - \frac{a^2}{2}\right)^2 \;<\; 1
+\end{aligned}
+\end{equation}
+and $|H_0(u)| \le 1$ imply that $(\delta, 2\delta)$ contributes at least $\frac{1}{8\delta}\cdot 2[-\ln(1 - a^2/2)] = -\ln(1 - a^2/2)/(4\delta)$ to $J(\phi)$. On $(2\delta, 1/2)$, only $j = 0, -1$ can be occupied, $|X(u)| = 1$, and $|Y_\phi(u)| \le 1 + b\pi u/4$, contributing at least $-\int_{2\delta}^{1/2} \ln(1 + b\pi u/4)\,du/u^2 \ge -(b\pi/4)\ln(1/(4\delta))$. On $[1/2, 1+2\delta]$, at most three ladder frequencies are occupied, giving $|Y_\phi(u)| \le 3$ and contribution at least $-\int_{1/2}^\infty \ln 3\,du/u^2 = -2\ln 3$. Summing yields~\eqref{eq:filled-band-lb}. Finally, $X$ differs from $\mathbf{1}_{(0,1)}$ only on sets of total Lebesgue measure $O(\delta)$ with $|X| \le 1$, so the $L^2$ distance is $O(\sqrt{\delta})$ and contraction bounds the uniform reflected-energy difference by $O(\sqrt{\delta})$.
+\end{proof}
+
+\begin{theorem}[Full-Wavelength, Finite-Duration, Nowhere-Zero-Spectrum Divergence]\label{thm:full-wavelength}
+Fix $g = 0.02$, $b = 0.01$ in~\eqref{eq:cavity-dae}, $a = 4/5$, and $B(u) = (1 + u^2)^{-1}$. For every $0 < \delta \le 10^{-4}$, there exists a compactly supported (finite-duration) real pulse $x_\delta \in L^2(\mathbb{R})$ whose Fourier transform $X_\delta(u)$ is nowhere zero on $\mathbb{R}$ and differs in $L^2$ by $O(\sqrt{\delta})$ from a translated copy of $\mathcal{F}^{-1} B$, such that the full-wavelength integral converges absolutely for every $\phi$ and satisfies
+\begin{equation}\label{eq:full-wave-lb}
+  \inf_{\phi \in [0, 2\pi)} \int_0^\infty \ln\frac{1}{|\Gamma_{\mathrm{eff}}(u;\phi)|}\,\frac{du}{u^2} \;\ge\; \frac{-\ln(1 - a^2/2)}{4\delta} - O\!\left(\ln\frac{1}{\delta}\right) \;\longrightarrow\; +\infty \quad (\delta \to 0).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $c = g + b = 0.03$ and expand $v = 2(I + DG)^{-1}Dx$ as a Neumann series. At order $n \ge 1$, path weights sum to $c^n$ with maximum shift $n$ and $|D| \le 1$. Since $B(u+j)/B(u) \le (1 + |j|)^2$ for all $u, j \in \mathbb{R}$, any pulse with $|X| \le B$ has reflection satisfying $|Y_\phi(u) + e^{-i\pi u}X(u)| / B(u) \le 2\sum_{n\ge 1} c^n(n+1)^2 < 0.27$, keeping $|Y_\phi/X|$ uniformly bounded away from $0$ and $\infty$ whenever $|X(u)| = B(u)$. Near $u = 0$, every path into output $0$ contains $E(u) = i\pi u/2 + O(u^2)$; paths with at least two even sites have total modulus $\le 2|E|^2/(1-c)$ for $|X| \le 1$. Summing the geometric series of paths visiting output $0$ once from odd sites $\pm 1$ yields the untruncated expansion
+\begin{equation}\label{eq:untruncated-y}
+  Y_\phi(u) \;=\; -e^{-i\pi u}X(u) - \frac{b E(u) O(u)}{1 + g O(u)}\bigl[e^{i\phi}X(u+1) + e^{-i\phi}X(u-1)\bigr] + O(u^2),
+\end{equation}
+where the $O(u^2)$ remainder is uniform over all pulses with $|X| \le 2$ (independent of $\delta$ and $\phi$), so dividing by $X(u) = iku$ on $[\delta, 2\delta]$ produces a uniform $O(u)$ error as $\delta \to 0$.
+
+With $a = 0.8$ and $k = b\pi / [2a(1+g)]$, start from $X = B$, replace $X(u)$ by $i k u$ on $[\delta, 2\delta]$, and rotate $X(1+u)$ and $X(1-u)$ by $e^{i\beta(u)}$ (as in Theorem~\ref{thm:filled-band}, preserving modulus $B$). Smooth each phase jump and endpoint in polar coordinates $r(u)e^{i\theta(u)}$ inside strips of width $\le \delta^2$ inside the modified intervals so that $X - B \in C_c^\infty(\mathbb{R})$ while $|X(u)|$ decreases monotonically from $B$ to $ku$ and stays bounded below by $ku$ everywhere on $[\delta, 2\delta]$ without passing near zero. Outside the smoothing strips in $[\delta, 2\delta]$, since $B(1\pm u) = \frac{1}{2} + O(u)$ and $X(u-1) = \overline{X(1-u)}$,~\eqref{eq:untruncated-y} gives $\Gamma_{\mathrm{eff}}(u;\phi) = -[1 + a\cos(\phi+\beta(u))] + O(u)$, contributing at least $-\ln(1-a^2/2)/(4\delta) - O(1)$ by~\eqref{eq:quad-id}; the smoothing strips have $du/u^2$ measure $O(1)$ and stay uniformly separated from zero since the sideband ratio has modulus $\le a + O(u)$. For $0 < u < \delta$, $X$ equals real $B$ on all three adjacent bands, so the $O(u)$ sideband perturbation in~\eqref{eq:untruncated-y} is purely imaginary and orthogonal to $-X(u)$, giving $\ln|\Gamma_{\mathrm{eff}}(u;\phi)| = O(u^2)$ and $O(\delta)$ integral. On $(2\delta, 1/4)$ the integrand is $O(u^{-1})$ (cost $O(\ln(1/\delta))$), and on $[1/4, \infty)$ it is $O(u^{-2})$ (cost $O(1)$).
+
+Finally, $\mathcal{F}^{-1} B(t) = \frac{1}{2}e^{-|t|}$ is smooth away from $t = 0$ and $\mathcal{F}^{-1}(X - B)$ is Schwartz. Multiplying $x(t)$ by a smooth real time cutoff equal to $1$ on $[-M, M]$ and $0$ outside $[-2M, 2M]$ removes a tail that vanishes in every Schwartz seminorm as $M \to \infty$. Choosing $M = M(\delta)$ large enough that the Fourier perturbation and its first two derivatives are bounded globally by $\delta^3 B(u)$ preserves all upper and lower bounds, keeps $X_\delta(u) \neq 0$ everywhere, and preserves $C^2$ real-symmetry evenness of $|\Gamma_{\mathrm{eff}}(u;\phi)|$ at $u = 0$ (where $\Gamma_{\mathrm{eff}}(0;\phi) = -1$), ensuring $\ln|\Gamma_{\mathrm{eff}}(u;\phi)| = O(u^2)$ near $0$. Translating to $t \ge 0$ merely shifts $\phi$ and leaves the $L^2$ and uniform reflected-energy difference relative to the translated reference pulse at $O(\sqrt{\delta})$. Explicit conservative constants certifying~\eqref{eq:full-wave-lb} are recorded in Appendix~\ref{app:constants}.
+\end{proof}
+
+\section{Universal Aperiodic and Periodic LTI Domination from Terminal Storage}\label{sec:lti-dom}
+
+The pathology of Section~\ref{sec:breakdown} arises entirely from weighting an input-dependent spectral ratio rather than physical energy. We now show that when performance is measured by reflected energy across unknown or averaged arrival times, \emph{arbitrary} causal passive time-varying modulations---periodic or completely aperiodic---obey exact LTI domination theorems.
+
+\begin{theorem}[Terminal-Storage LTI Realizability for Periodic and Aperiodic Passive LTV Absorbers]\label{thm:lti-dom}
+Let $S : L^2(\mathbb{R}) \to L^2(\mathbb{R})$ be a real, linear, causal scattering operator (complexified) with zero initial stored energy, satisfying for every compactly supported $f$ and every final time $t \in \mathbb{R}$ the terminal-storage inequality
+\begin{equation}\label{eq:term-storage}
+  \int_{-\infty}^t \bigl(|f(u)|^2 - |(Sf)(u)|^2\bigr)\,du \;\ge\; \frac{1}{2\tau(t)}\left|\int_{-\infty}^t \bigl(f(u) + (Sf)(u)\bigr)\,du\right|^2,
+\end{equation}
+where $\tau(t) > 0$ is bounded above (constant $\tau > 0$ in the stationary-storage case). Then:
+\begin{enumerate}
+\item \emph{(Physical realization.)} Every PEC-backed $1$D Maxwell slab of thickness $d$ with static, non-dispersive permeability $\mu(z) > 0$, no magnetoelectric coupling, and an arbitrary passive (storage-dissipative, i.e., nonnegative internal stored energy with zero initial energy, excluding externally pumped capacitive/varactor modulation) periodic or aperiodic electric/resistive/dispersive subsystem obeys~\eqref{eq:term-storage} with $\tau = \int_0^d \mu(z)\,dz$. Every rigid-backed $1$D acoustic slab with bulk modulus $B(z,t) > 0$ whose terminal storage dominates $\frac{1}{2}\int_0^d B(z,t)|e(z,t)|^2\,dz$ obeys~\eqref{eq:term-storage} (with reflected wave sign $Sf = -b$) with $\tau(t) = Z_0 \int_0^d dz/B(z,t)$.
+\item \emph{(Universal LTI comparison operator.)} Averaging the time-shifted operators $S_h = \mathcal{T}_{-h} S \mathcal{T}_h$ over one period (periodic case) or extracting a joint subsequence along which the Ces\`{a}ro operator averages $\frac{1}{L}\int_0^L S_h\,dh$ converge in the weak operator topology and the scalar storage averages $\frac{1}{L}\int_0^L \tau(t+h)\,dh$ converge to $\bar{\tau} \le \limsup_{L\to\infty} \frac{1}{L}\int_0^L \tau$ as $L \to \infty$ (arbitrary aperiodic case) yields a causal LTI Schur transfer function $r(s)$ on $\Re s > 0$ such that either $r \equiv -1$ or
+\begin{equation}\label{eq:lti-pr}
+  \Re\!\left[\frac{1 - r(s)}{1 + r(s)} - \frac{1}{\bar{\tau} s}\right] \;\ge\; 0 \qquad \forall s \in \mathbb{C},\; \Re s > 0.
+\end{equation}
+Equivalently, $r(s)$ is realizable as a fixed shunt inductance $\bar{\tau}$ in parallel with a passive LTI admittance, and satisfies Rozanov's integral bound $\int_0^\infty \ln(1/|r(iu)|)\,du/u^2 \le \pi\bar{\tau}$ with zero smoothness, harmonic-convergence, or minimum-phase assumptions.
+\item \emph{(Energy domination.)} For every pulse $f \in L^2(\mathbb{R})$, the arrival-averaged reflected energy along the Ces\`{a}ro subsequence (and hence the worst-arrival reflected energy $\sup_h \|S_h f\|^2$) satisfies $\liminf \|S_h f\|_{\mathrm{avg}}^2 \ge \|Rf\|^2$; choosing the subsequence first to achieve the $\liminf$ for a tested $f$ yields an unconditional lower bound at $\bar{\tau} \le \limsup \text{mean }\tau$. In particular, when arbitrary passive LTI admittances are admitted, the optimal worst-arrival and arrival-averaged reflected energy across all passive LTV devices equals the exact passive LTI infimum.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For a PEC-backed $1$D Maxwell slab ($E(d,t)=0$), Faraday's law $\partial_t B = -\partial_z E$ gives $\int_0^d B(z,t)\,dz = \int_{-\infty}^t E(0,u)\,du = \int_{-\infty}^t (f + Sf)\,du$. Passivity of the electric subsystem ensures net absorbed energy $\int_{-\infty}^t (|f|^2 - |Sf|^2)\,du \ge \frac{1}{2}\int_0^d |B(z,t)|^2/\mu(z)\,dz$, and Cauchy--Schwarz yields~\eqref{eq:term-storage} with $\tau = \int_0^d \mu(z)\,dz$. For rigid-backed acoustics ($\partial_t e = -\partial_z v$, $v(d)=0$, $p(0) = \sqrt{Z_0}(f+b)$, $v(0) = (f-b)/\sqrt{Z_0}$), accumulated volume $\int_0^d e\,dz = \int_{-\infty}^t (f-b)\,du/\sqrt{Z_0}$ yields the exact same inequality for $Sf = -b$ with $\tau(t) = Z_0\int_0^d dz/B(z,t)$.
+
+Notice that the map $S \mapsto |Sf|^2$ is convex and $(S, \tau) \mapsto |\int_{-\infty}^t (f+Sf)|^2 / (2\tau)$ is jointly convex (as a quadratic-over-linear perspective function) on $\{(\cdot, \tau) : \tau > 0\}$. Averaging~\eqref{eq:term-storage} over $h \in [0, L]$ first therefore preserves the inequality for $R_L = \frac{1}{L}\int_0^L S_h\,dh$ and $\tau_L(t) = \frac{1}{L}\int_0^L \tau(t+h)\,dh$:
+\[
+  \frac{1}{L}\int_0^L \int_{-\infty}^t \bigl(|f|^2 - |S_h f|^2\bigr)\,du\,dh \;\ge\; \frac{1}{2\tau_L(t)}\left|\int_{-\infty}^t \bigl(f + R_L f\bigr)\,du\right|^2.
+\]
+Multiplying through by $2\tau_L(t)$ \emph{after} averaging gives $2\tau_L(t)\int_{-\infty}^t (|f|^2 - |R_L f|^2)\,du \ge |\int_{-\infty}^t (f + R_L f)\,du|^2$ (and $2\tau_L(t)\int_{-\infty}^t |f|^2\,du \ge |\int_{-\infty}^t (f + R_L f)\,du|^2$). Because $\|S_h\| \le 1$, any subsequence along which $R_L \rightharpoonup R$ in the weak operator topology (WOT) and $\tau_L(0) \to \bar{\tau}$ (with $\tau_L(t) - \tau_L(0) = O(|t|/L) \to 0$) produces a translation-invariant causal operator $R$ obeying $2\bar{\tau}\int_{-\infty}^t (|f|^2 - |Rf|^2)\,du \ge |\int_{-\infty}^t (f+Rf)\,du|^2$ by weak lower semicontinuity of $\|\cdot\|^2$ and weak continuity of the finite-interval flux functional for compactly supported $f$. In the degenerate limit $\bar{\tau} = 0$, vanishing flux forces $R \equiv -I$ immediately; for $\bar{\tau} > 0$, dividing by $2\bar{\tau}$ restores~\eqref{eq:term-storage} at constant $\bar{\tau}$. By convexity and WOT lower semicontinuity, $\frac{1}{L}\int_0^L \|S_h f\|^2\,dh \ge \|R_L f\|^2 \implies \liminf \ge \|Rf\|^2$ (with exact identity $\mathbb{E}_h\|S_h f\|^2 = \|Rf\|^2 + \mathbb{E}_h\|(S_h - R)f\|^2$ in the periodic case).
+
+By the causal $L^2$ multiplier theorem, $R$ is represented by a bounded holomorphic Schur function $r(s)$ on $\Re s > 0$. Fix $s = \sigma + i\omega$ with $\sigma > 0$ and test $f(t) = e^{st}\mathbf{1}_{t \le 0}$ at $t = 0$ by decomposing $f$ into unit-length compactly supported past blocks; geometric decay of block $L^2$ norms and~\eqref{eq:term-storage} ensure absolute convergence of the truncated flux integrals to $\int_{-\infty}^0 (1+r(s))e^{st}\,dt = (1+r(s))/s$. Thus~\eqref{eq:term-storage} becomes
+\[
+  \frac{1 - |r(s)|^2}{2\sigma} \;\ge\; \frac{|1 + r(s)|^2}{2\bar{\tau}|s|^2} \quad \Longleftrightarrow \quad \Re\!\left(\frac{1 - r(s)}{1 + r(s)}\right) \;\ge\; \frac{\sigma}{\bar{\tau}|s|^2} \;=\; \Re\!\left(\frac{1}{\bar{\tau} s}\right) \qquad (r \not\equiv -1).
+\]
+On the real axis $\sigma > 0$, this gives $|1 + r(\sigma)| \le 2\bar{\tau}\sigma/(1+\bar{\tau}\sigma)$, and Poisson's inequality for the subharmonic function $\ln|r|$ as $\sigma \downarrow 0$ yields $\int_0^\infty \ln(1/|r(iu)|)\,du/u^2 \le \pi\bar{\tau}$.
+\end{proof}
+
+\begin{theorem}[Exact Same-Spacer Passive Sheet Replacement]\label{thm:same-spacer}
+If a causal passive LTV sheet (periodic or aperiodic) is placed at the entrance of a fixed PEC-backed vacuum spacer of thickness $d$, then its translation-averaged comparison reflection $r(s)$ either equals the ideal short $r \equiv -1$ or satisfies
+\begin{equation}\label{eq:same-spacer}
+  \Re\!\left[\frac{1 - r(s)}{1 + r(s)} - \coth(sd)\right] \;\ge\; 0 \qquad \forall \Re s > 0,
+\end{equation}
+so $r(s)$ is realizable as a passive LTI sheet on the exact same vacuum backing of thickness $d$.
+\end{theorem}
+
+\begin{proof}
+Inside the vacuum spacer, the terminal stored electromagnetic energy at time $t$ equals $\int_{t-2d}^t |w(u)|^2\,du$, where $w = (I - \mathcal{T}_{2d})^{-1}(f + Sf)$ is a finite causal sum for compactly supported inputs. Repeating the convexity and WOT averaging argument of Theorem~\ref{thm:lti-dom} on exponential histories $f(t) = e^{st}\mathbf{1}_{t \le 0}$ gives $w(t) = \frac{1+r(s)}{1 - e^{-2sd}}e^{st}$, whence
+\[
+  \frac{1 - |r(s)|^2}{2\sigma} \;\ge\; \frac{|1 + r(s)|^2}{|1 - e^{-2sd}|^2}\cdot\frac{1 - e^{-4\sigma d}}{2\sigma} \quad \Longleftrightarrow \quad \Re\!\left(\frac{1 - r(s)}{1 + r(s)}\right) \;\ge\; \frac{1 - e^{-4\sigma d}}{|1 - e^{-2sd}|^2} \;=\; \Re\coth(sd). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Multi-Polarization Matrix Storage Bound]\label{thm:matrix-storage}
+Let $S$ act on $\mathbb{C}^m$-valued waves (representing $m$ physical polarizations or ports sharing a common DC short-circuit anchor) satisfying the stationary positive-definite matrix storage inequality $\int_{-\infty}^t (\|f\|^2 - \|Sf\|^2) \ge \frac{1}{2}\langle \Phi(t), M^{-1}\Phi(t)\rangle$ with $\Phi(t) = \int_{-\infty}^t (f + Sf)$ and $M \succ 0$. Taking simultaneous WOT limits of the Ces\`{a}ro averages of $S_h$ and $S_h^* S_h$ yields a translation-invariant causal Schur matrix $R(s)$ and a translation-invariant measurable matrix multiplier $G(iu)$ satisfying $0 \preceq R(iu)^* R(iu) \preceq G(iu) \preceq I$ (which coincides with the phase-averaged harmonic sum $\sum_k S_{k,0}(iu)^* S_{k,0}(iu)$ in the periodic case), such that
+\begin{equation}\label{eq:matrix-schur}
+  I - R(s)^* R(s) \;\succeq\; \frac{\sigma}{|s|^2}(I + R(s))^* M^{-1}(I + R(s)) \qquad (\Re s = \sigma > 0),
+\end{equation}
+and for real systems,
+\begin{equation}\label{eq:matrix-rozanov}
+  \int_0^\infty -\frac{1}{2}\ln\det G(iu)\,\frac{du}{u^2} \;\le\; \int_0^\infty -\ln|\det R(iu)|\,\frac{du}{u^2} \;\le\; \pi \tr M.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Simultaneous WOT extraction on the unit ball of bounded operators yields $R$ and the positive translation-invariant operator represented by $G(iu)$; operator convexity (Jensen) and WOT lower semicontinuity give $0 \preceq R^* R \preceq G \preceq I$ (matching the harmonic sum in the periodic case by Parseval). Testing vector exponentials $e^{st}\mathbf{v}\mathbf{1}_{t \le 0}$ directly gives~\eqref{eq:matrix-schur}. For real $\sigma > 0$, set $A = I + R(\sigma)$ (so $R(\sigma) = -(I - A)$) and $Q_\sigma := (I + M^{-1}/\sigma)^{-1} = \sigma M + O(\sigma^2)$; then~\eqref{eq:matrix-schur} reads $A + A^* \succeq A^* Q_\sigma^{-1} A$. Setting $X = Q_\sigma^{-1/2} A Q_\sigma^{-1/2}$ completes the square as $(X - I)^*(X - I) \preceq I$, giving $\|X - I\| \le 1$, hence $\Re X \preceq 2I$, $\Re A \preceq 2 Q_\sigma$, and $\|A\| = O(\sigma)$. Consequently $-\ln|\det R(\sigma)| = -\ln|\det(I - A)| \le 2\sigma\tr M + O(\sigma^2)$, and applying the scalar Poisson inequality to the holomorphic Schur function $\det R(s)$ yields~\eqref{eq:matrix-rozanov}, while $G \succeq R^* R$ implies $\det G \ge |\det R|^2$.
+\end{proof}
+
+\begin{proposition}[Obstruction to Common-DC Sideband-Block Determinants]\label{prop:floquet-obstruction}
+In contrast to Theorem~\ref{thm:matrix-storage}, forming a finite block $\mathbf{S}_{\mathrm{blk}}(\omega)$ of Floquet sideband channels $\{\omega + k\Omega\}_{|k|\le N}$ weighted by $d\omega/\omega^2$ at the single base frequency $\omega = 0$ fails to yield a finite sum rule whenever the continuous block obeys $|\det\mathbf{S}_{\mathrm{blk}}(0)| < 1$, because $-\ln|\det\mathbf{S}_{\mathrm{blk}}(\omega)|/\omega^2$ diverges non-integrably as $\omega \to 0$. In particular, for a \emph{static} (diagonal) dissipative block, $\det\mathbf{S}_{\mathrm{blk}}(0) = \prod_{|k|\le N} r(ik\Omega)$, so divergence occurs whenever at least one retained sideband $k \neq 0$ has $|r(ik\Omega)| < 1$.
+\end{proposition}
+
+\begin{remark}
+In a general mixed Floquet block, having a diagonal entry below unity is not by itself sufficient---for instance, a unitary swap between the $+1$ and $-1$ sidebands has zero sideband diagonal entries yet unit determinant---and in special resonant static geometries such as a constant resistive sheet on a vacuum spacer of thickness $d$ at $\Omega = \pi/d$, every round-trip factor equals $1$ and $r(ik\Omega) = -1$, keeping the integral finite. However, generic non-resonant static spacings and dissipative shunt loads such as $r(s) = -1/(1+2s)$ at $\Omega = 1$, where $|\det\mathbf{S}_{\mathrm{blk}}(0)| = 1/5$, demonstrate the obstruction. A valid general multi-harmonic determinant law therefore requires either a shared DC anchor across physical polarizations (Theorem~\ref{thm:matrix-storage}) or an unweighted transmission-Gram integral over one Brillouin zone (Corollary~\ref{cor:bode-fano} below).
+\end{remark}
+
+\section{Exact Sharp Water-Filling Pulse-Energy Infimum}\label{sec:waterfilling}
+
+\begin{theorem}[Sharp Unknown-Arrival Pulse-Energy Lower Bound]\label{thm:waterfilling}
+Let $f \in L^2(\mathbb{R})$ be any nonzero real finite-energy pulse with one-sided positive-frequency spectral energy density $W(u) = \frac{1}{\pi}|\hat{f}(u)|^2$ (so $\|f\|_{L^2}^2 = \int_0^\infty W(u)\,du$). For every causal passive LTV absorber (periodic or aperiodic) obeying~\eqref{eq:term-storage} with mean storage budget $\tau > 0$, the worst-arrival and Ces\`{a}ro arrival-averaged reflected energy satisfy
+\begin{equation}\label{eq:waterfill-floor}
+  E_{\mathrm{ref}}^{\mathrm{avg}}(f) \;\ge\; E_{\mathrm{ref, min}}(W;\tau) \;:=\; \int_0^\infty \min\!\left(W(u),\; \frac{\lambda}{u^2}\right) du,
+\end{equation}
+where $\lambda > 0$ is uniquely determined by the water-filling equation
+\begin{equation}\label{eq:waterfill-lambda}
+  \frac{1}{2}\int_0^\infty \left[\ln\frac{u^2 W(u)}{\lambda}\right]_+ \frac{du}{u^2} \;=\; \pi\tau.
+\end{equation}
+Moreover,~\eqref{eq:waterfill-floor} is \emph{sharp} in the passive shunt/storage class: there exists an explicit passive LTI outer Schur function $r(s)$ satisfying~\eqref{eq:lti-pr} whose reflected energy equals $E_{\mathrm{ref, min}}(W;\tau)$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:lti-dom}, $E_{\mathrm{ref}}^{\mathrm{avg}}(f) \ge \|Rf\|^2 = \int_0^\infty W(u)|r(iu)|^2\,du$, where $g(u) := -\ln|r(iu)| \ge 0$ obeys $\int_0^\infty g(u)\,du/u^2 \le \pi\tau$. For any Lagrange multiplier $\lambda > 0$, pointwise minimization of $W(u)e^{-2g} + 2\lambda g/u^2$ over $g \ge 0$ yields $g^*(u) = 0$ wherever $W(u) = 0$ (or $u^2 W(u) \le \lambda$) and $g^*(u) = \frac{1}{2}\ln(u^2 W(u)/\lambda)$ wherever $u^2 W(u) > \lambda$, i.e., $g^*(u) = \frac{1}{2}[\ln(u^2 W(u)/\lambda)]_+$ (with integrability of $g^*(u)/u^2$ guaranteed by $\ln_+ x \le x$ and $\int_0^\infty W(u)\,du < \infty$). Because $W \not\equiv 0$, the left-hand side of~\eqref{eq:waterfill-lambda} is continuous, strictly decreasing on the positive range $(0, \esssup_{u>0} u^2 W(u))$, tends to $+\infty$ as $\lambda \downarrow 0$, and vanishes at the upper endpoint, determining a unique $\lambda > 0$. Substituting $e^{-2g^*(u)} = \min(1, \lambda/(u^2 W(u)))$ gives~\eqref{eq:waterfill-floor}.
+
+For sharpness, define the outer Schur function on $\Re s > 0$:
+\begin{equation}\label{eq:outer-schur}
+  r(s) \;=\; -\exp\!\left(-\frac{2}{\pi}\int_0^\infty \frac{s\, g^*(u)}{s^2 + u^2}\,du\right).
+\end{equation}
+By boundary values of the Poisson integral, $|r(iu)| = e^{-g^*(u)}$ a.e., so $\|Rf\|^2 = E_{\mathrm{ref, min}}(W;\tau)$. Along the real axis $\sigma \downarrow 0$, dominated convergence yields $r(\sigma) = -1 + 2\tau\sigma + o(\sigma)$. The positive-real Cayley transform $Y(s) = (1 - r(s))/(1 + r(s))$ therefore satisfies $c_0 = \lim_{\sigma\downarrow 0} \sigma Y(\sigma) = 1/\tau$, so its Herglotz measure has an atom of exact mass $1/\tau$ at the origin and $Y(s) - 1/(\tau s)$ is positive real on $\Re s > 0$, confirming~\eqref{eq:lti-pr}. (Note that $Y - 1/(\tau s)$ is an admissible generalized passive LTI admittance; attainability by a finite lumped network or a fixed vacuum spacer is not claimed for arbitrary $W$.)
+\end{proof}
+
+\section{Exact Finite-Horizon Singular-Value Classification and Nonreciprocal LTV Bode--Fano Theory}\label{sec:bode-fano}
+
+We now turn to the finite-horizon broadband matching problem: how much energy can an \emph{arbitrary} causal passive LTV matching network deliver from a source into a fixed parallel $RC$ load (or dual series $RL$ load) over a finite window $[0, T]$, without assuming reciprocity, periodicity, smoothness, or a kernel representation?
+
+Remove the load resistor $R$ as port $2$ (normalized power-wave port), retaining the physical shunt capacitor $C$ inside the causal linear matching two-port (initially uncharged at $t = 0$). Set $\alpha = 1/(RC) > 0$. On $[0, T]$, let $f \in L^2[0, T]$ be the incident source wave, $x \in L^2[0, T]$ the incident wave at the resistor port, and $y = Ff + Dx \in L^2[0, T]$ the outgoing wave delivered into $R$. Ordinary passive energy accounting tested from both ports implies two minimal hypotheses:
+\begin{itemize}
+\item \textbf{(H1) Joint row contraction:} $\|Ff + Dx\|_{L^2[0,T]}^2 \le \|f\|_{L^2[0,T]}^2 + \|x\|_{L^2[0,T]}^2$, equivalently $F F^* + D D^* \preceq I$.
+\item \textbf{(H2) Reverse terminal capacitor storage:} Under reverse excitation alone ($f = 0$), the capacitor voltage is $\sqrt{R}(x + Dx)$, so for almost every $t \in [0, T]$,
+\begin{equation}\label{eq:rev-storage}
+  \frac{RC}{2}|x(t) + (Dx)(t)|^2 \;\le\; \int_0^t \bigl(|x(u)|^2 - |(Dx)(u)|^2\bigr)\,du.
+\end{equation}
+\end{itemize}
+No reciprocity, periodicity, differentiability, or integral-kernel smoothness is assumed.
+
+\begin{theorem}[Finite-Window Hilbert--Schmidt \& Singular-Value Sum Bound]\label{thm:hs-sv}
+Under \textup{(H1)--(H2)}, the source-to-resistor transmission operator $F : L^2[0,T] \to L^2[0,T]$ is automatically Hilbert--Schmidt, and its decreasing sequence of squared singular values $p_1 \ge p_2 \ge \dots \ge 0$ (eigenvalues of $F^*F$) satisfies
+\begin{equation}\label{eq:sv-sum}
+  \sum_{j=1}^\infty -\ln(1 - p_j) \;\le\; \frac{2T}{RC} \;=\; 2\alpha T.
+\end{equation}
+More generally, if $C(t) > 0$ varies in time while preserving \textup{(H1)} and instantaneous storage~\eqref{eq:rev-storage} with integrable $\alpha(t) = 1/(RC(t))$, then $\sum_{j=1}^\infty -\ln(1 - p_j) \le 2\int_0^T \alpha(t)\,dt$.
+\end{theorem}
+
+\begin{proof}
+Partition $[0, T]$ into $N$ equal cells $I_k = [(k-1)h, kh]$ of width $h = T/N$, let $e_k = h^{-1/2}\mathbf{1}_{I_k}$, and let $P$ be the orthogonal projection onto $\operatorname{span}\{e_1, \dots, e_N\}$. By causality, the $N \times N$ compression $D_N = P D P$ is lower triangular.
+
+Fix cell $k$ and drive $x = e_k$. On $I_k$, set $v = x + Dx$ and $E(t) = \Re\int_{(k-1)h}^t \overline{x(u)}v(u)\,du$. Since $|x|^2 - |Dx|^2 = |x|^2 - |v - x|^2 = 2\Re(\bar{x}v) - |v|^2 \le 2\Re(\bar{x}v)$,~\eqref{eq:rev-storage} implies $E(t) \ge 0$, $|v(t)|^2 \le 4\alpha E(t)$, and hence $E'(t) = \Re(\overline{x(t)}v(t)) \le 2\sqrt{\alpha}|x(t)|\sqrt{E(t)}$. Integrating $\frac{d}{dt}\sqrt{E(t)+\varepsilon} \le \sqrt{\alpha}|x(t)|$ across $I_k$ and letting $\varepsilon \downarrow 0$ yields
+\[
+  \Re\bigl(1 + (D_N)_{kk}\bigr) \;=\; E(kh) \;\le\; \alpha h \quad \Longrightarrow \quad |(D_N)_{kk}| \;\ge\; 1 - \alpha h \qquad (\alpha h < 1).
+\]
+In the variable-$\alpha(t)$ case, Cauchy--Schwarz gives $E(kh) \le \frac{1}{h}(\int_{I_k}\sqrt{\alpha})^2 \le a_k := \int_{I_k}\alpha(t)\,dt$, and absolute continuity drives $\max_j a_j \to 0$ as $N \to \infty$, so $-\ln(1 - a_k) \le a_k/(1 - \max_j a_j)$ yields $\sum_{k=1}^N -2\ln(1 - a_k) \le \frac{2}{1 - \max_j a_j}\int_0^T \alpha(t)\,dt \to 2\int_0^T \alpha(t)\,dt$.
+
+By row contraction (H1) and $D(I - P)D^* \succeq 0$, on the $N$-dimensional range of $P$:
+\[
+  I - P F F^* P \;\succeq\; P D D^* P \;\succeq\; P D P D^* P \;=\; D_N D_N^*,
+\]
+so Weyl's monotonicity theorem and lower triangularity of $D_N$ yield
+\begin{equation}\label{eq:det-compress}
+  \det(I - P F F^* P) \;\ge\; |\det D_N|^2 \;=\; \prod_{k=1}^N |(D_N)_{kk}|^2 \;\ge\; (1 - \alpha h)^{2N}.
+\end{equation}
+Taking $-\ln$ and using $-\ln(1 - \lambda) \ge \lambda$ gives $\Tr(P F F^* P) \le -2N\ln(1 - \alpha T/N) \to 2\alpha T$ along nested dyadic meshes $P_m \uparrow I$. Hence $F$ is Hilbert--Schmidt (thus compact) with $\|F\|_{\mathrm{HS}}^2 \le 2\alpha T$. Because $P_m \uparrow I$ strongly and $F F^*$ is compact, $\|P_m F F^* P_m - F F^*\|_{\mathrm{op}} \to 0$, so Weyl's perturbation theorem guarantees that each ordered eigenvalue of $P_m F F^* P_m$ converges to the corresponding $p_j$ of $F F^*$ (and $F^* F$); passing to the limit on finite partial sums and then sending the number of terms to $\infty$ yields~\eqref{eq:sv-sum}.
+\end{proof}
+
+\begin{theorem}[Exact $\ell^1$-Closure Converse via Ideal Switched Transformer]\label{thm:converse}
+The inequality~\eqref{eq:sv-sum} \emph{exactly characterizes} the $\ell^1$-closure of all attainable decreasing squared singular-value lists $(p_j)_{j\ge 1}$ in the passive lossless LTV class. Specifically, every sequence $1 > p_1 \ge p_2 \ge \dots \ge 0$ satisfying~\eqref{eq:sv-sum} is the $\ell^1$-limit of squared singular-value lists realized by a single capacitor $C$ coupled to the source through an ideal time-varying lossless transformer:
+\begin{equation}\label{eq:switched-tf}
+  \dot{z} = -(\alpha + \kappa(t))z + \sqrt{2\kappa(t)}\,f + \sqrt{2\alpha}\,x, \qquad b = -f + \sqrt{2\kappa(t)}\,z, \qquad y = -x + \sqrt{2\alpha}\,z,
+\end{equation}
+with $\kappa(t) \ge 0$. In particular, the supremum over all causal passive LTV matching networks of the worst-case energy delivery efficiency on the best $n$-dimensional input subspace of $L^2[0,T]$ is exactly
+\begin{equation}\label{eq:n-mode-sup}
+  \sup_{F}\; p_n(F) \;=\; 1 - \exp\!\left(-\frac{2T}{nRC}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Direct differentiation of~\eqref{eq:switched-tf} yields the exact lossless energy balance $\frac{d}{dt}|z|^2 = |f|^2 + |x|^2 - |b|^2 - |y|^2$, verifying (H1)--(H2). Given any finite list $0 < p_1, \dots, p_n < 1$ with strict slack $\sum_{j=1}^n -\ln(1 - p_j) < 2\alpha T$, define release durations $t_j = -\ln(1-p_j)/(2\alpha)$ so $\sum_{j=1}^n t_j < T$. For small $\varepsilon > 0$, place $n$ disjoint slots inside $[0, T]$ (leaving idle time before the first slot), each consisting of a rapid charging subinterval of length $\varepsilon$ with $\kappa = K = \varepsilon^{-2}$ followed by an isolated release subinterval of length $t_j$ with $\kappa = 0$.
+
+With $x = 0$, $z \equiv 0$ on the leading idle slot, and the state at the end of charge $j$ equals $e^{-(K+\alpha)\varepsilon} z_{\mathrm{start}, j} + \langle g_j, f\rangle$, while during release $j$, $y(u)$ equals this state times $h_j(u)$, where
+\[
+  g_j(u) = \sqrt{2K}\,e^{-(K+\alpha)(\mathrm{end}_j - u)}\mathbf{1}_{\mathrm{charge}_j}(u), \qquad
+  h_j(u) = \sqrt{2\alpha}\,e^{-\alpha(u - \mathrm{end}_j)}\mathbf{1}_{\mathrm{release}_j}(u)
+\]
+have squared norms $\|g_j\|^2 = \frac{K}{K+\alpha}(1 - e^{-2(K+\alpha)\varepsilon}) \to 1$ and $\|h_j\|^2 = 1 - e^{-2\alpha t_j} = p_j$. Since by passivity $z(t)$ is a bounded linear functional of $f$ of norm $\le 1$ at every $t$, the Hilbert--Schmidt error $\|F - \sum_{j=1}^n h_j \otimes g_j^*\|_{\mathrm{HS}}^2$ is bounded by $2\alpha n\varepsilon$ on the charging subintervals plus $e^{-2(K+\alpha)\varepsilon}\sum_{j=1}^n p_j$ on the release subintervals, vanishing as $\varepsilon \downarrow 0$. Because $\{g_j\}$ and $\{h_j\}$ are pairwise orthogonal, $\sum_{j=1}^n h_j \otimes g_j^*$ has exact squared singular values $p_j \|g_j\|^2 \to p_j$ as $\varepsilon \downarrow 0$, and Mirsky's inequality plus Cauchy--Schwarz yield $\ell^1$ convergence of squared singular values. Shortening releases handles equality in~\eqref{eq:sv-sum}, truncation handles infinite lists, and Fatou's lemma shows the set defined by~\eqref{eq:sv-sum} is $\ell^1$-closed. Setting $p_1 = \dots = p_n = p$ in~\eqref{eq:sv-sum} gives~\eqref{eq:n-mode-sup}.
+\end{proof}
+
+\begin{corollary}[Exact Finite-Window Scalar and Multi-Harmonic Transmission-Gram Bode--Fano Laws]\label{cor:bode-fano}
+Under \textup{(H1)--(H2)} for a real system:
+\begin{enumerate}
+\item \emph{(Finite-window scalar power-delivery Bode--Fano.)} For every $T > 0$, define $u_\omega(t) = T^{-1/2}e^{i\omega t}\mathbf{1}_{[0,T]}(t)$ and $\eta_T(\omega) = \|F u_\omega\|_{L^2[0,T]}^2$ (the power-delivery efficiency to $R$ for a windowed complex tone, equivalently the ratio of summed output energies to summed input energies for $\cos(\omega t)\mathbf{1}_{[0,T]}$ and $\sin(\omega t)\mathbf{1}_{[0,T]}$). Then
+\begin{equation}\label{eq:scalar-bf}
+  \int_0^\infty -\frac{1}{2}\ln\!\bigl(1 - \eta_T(\omega)\bigr)\,d\omega \;\le\; \frac{\pi}{RC} \qquad \text{for every } T > 0,
+\end{equation}
+and Fatou's lemma transfers this bound to any a.e.\ steady-state limit whenever the windowed efficiencies converge a.e.; the classical direct connection $\kappa = \alpha$ ($\eta_\infty(\omega) = 4\alpha^2/(4\alpha^2 + \omega^2)$) saturates the inequality in the steady-state limit.
+\item \emph{(Multi-harmonic transmission-Gram Fredholm log-determinant bound.)} For any spacing $\Omega > 0$ and integer-period horizon $T \in \frac{2\pi}{\Omega}\mathbb{Z}_+$, let $U_\omega$ be the isometry with orthonormal columns $\{u_{\omega + k\Omega}\}_{k \in \mathbb{Z}}$ for $\omega \in [0, \Omega)$. Then
+\begin{equation}\label{eq:gram-bf}
+  \int_0^\Omega -\ln\det\!\bigl(I - U_\omega^* F^* F U_\omega\bigr)\,d\omega \;\le\; \frac{4\pi}{RC},
+\end{equation}
+for every finite harmonic subset and in the full Fredholm limit. By Hadamard's inequality,~\eqref{eq:gram-bf} strictly dominates~\eqref{eq:scalar-bf} whenever off-diagonal cross-harmonic transmission correlations are nonzero.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Set $q(p) = -\ln(1 - p)$ (convex on $[0,1)$). For~\eqref{eq:scalar-bf}, spectral Jensen gives $q(\|F u_\omega\|^2) = q(\langle u_\omega, F^* F u_\omega\rangle) \le \langle u_\omega, q(F^* F) u_\omega\rangle$. Integrating over $\omega \in \mathbb{R}$ via Plancherel on $L^2[0,T]$, namely $\frac{T}{2\pi}\int_{-\infty}^\infty |\langle u_\omega, \phi\rangle|^2\,d\omega = \|\phi\|^2$, and summing over an eigenbasis of $F^*F$ yields
+\[
+  \frac{T}{2\pi}\int_{-\infty}^\infty q\bigl(\eta_T(\omega)\bigr)\,d\omega \;\le\; \Tr q(F^* F) \;\le\; 2\alpha T,
+\]
+and real even symmetry halves the integral to~\eqref{eq:scalar-bf}. For~\eqref{eq:gram-bf}, diagonalize any finite compression $G_M(\omega) = U_{\omega, M}^* F^* F U_{\omega, M}$ with orthonormal vectors $v_r = U_{\omega, M} c_r$; applying scalar Jensen to each $v_r$ gives
+\[
+  -\ln\det\bigl(I - G_M(\omega)\bigr) \;\le\; \sum_r \langle v_r, q(F^* F) v_r\rangle \;\le\; \sum_{k\in\mathbb{Z}} \langle u_{\omega+k\Omega}, q(F^*F) u_{\omega+k\Omega}\rangle.
+\]
+Integrating $\omega$ over $[0, \Omega)$ tiles $\mathbb{R}$ once, giving $\frac{2\pi}{T}\Tr q(F^*F) \le 4\pi\alpha$.
+\end{proof}
+
+\begin{theorem}[Sharp Prescribed-Real-Pulse Deadline Supremum]\label{thm:prescribed-pulse}
+Suppose in addition to \textup{(H1)--(H2)} that forward excitation obeys capacitor storage $\int_0^t (|f|^2 - |Ff|^2)\,du \ge |y(t)|^2/(2\alpha)$. Then for any \emph{single prescribed real pulse} $f \in L^2[0,T]$,
+\begin{equation}\label{eq:prescribed-pulse}
+  \|F f\|_{L^2[0,T]}^2 \;\le\; \int_0^T \bigl(1 - e^{-2\alpha(T - u)}\bigr)|f(u)|^2\,du,
+\end{equation}
+and this upper bound is the \emph{exact supremum} in the passive signed ideal-transformer class (using $\dot{z} = -(\alpha + q^2/2)z + q f$, $y = \sqrt{2\alpha}\,z$, with real schedule $q(t)$).
+\end{theorem}
+
+\begin{proof}
+Letting $E(t) = \int_0^t (|f|^2 - |y|^2)\,du \ge |y(t)|^2/(2\alpha)$, we have $E'(t) = |f(t)|^2 - |y(t)|^2 \ge |f(t)|^2 - 2\alpha E(t)$, whence Gronwall's inequality gives $E(T) \ge \int_0^T e^{-2\alpha(T-u)}|f(u)|^2\,du$ and~\eqref{eq:prescribed-pulse} follows immediately from $\|Ff\|^2 = \int_0^T |f|^2 - E(T)$. For sharpness, given $\varepsilon > 0$, define $Z(t) = \bigl(\varepsilon^2 e^{-2\alpha t} + \int_0^t e^{-2\alpha(t-u)}|f(u)|^2\,du\bigr)^{1/2} > 0$ and predetermined real schedule $q(t) = f(t)/Z(t) \in L^2[0,T]$. Starting from $z(0) = \varepsilon$, the trajectory is identically $Z(t)$ with zero source reflection $b \equiv 0$; running the \emph{same} schedule from $z(0) = 0$ produces $z(t) = Z(t) - \varepsilon \exp(-\int_0^t (\alpha + q^2/2)\,du)$, differing from $Z$ by at most $\varepsilon$ uniformly on $[0,T]$ and converging to equality in~\eqref{eq:prescribed-pulse} as $\varepsilon \downarrow 0$ (and approximable by bounded piecewise-constant schedules via $L^2$ approximation of $q$).
+\end{proof}
+
+\section{Exact Optimal Matching Under Bounded Source Coupling}\label{sec:bounded-coupling}
+
+Theorem~\ref{thm:converse} achieved $p_n \to 1 - e^{-2\alpha T/n}$ using arbitrarily large switching rates $\kappa = \varepsilon^{-2} \to \infty$. Physically, transformer turns ratios and switch conductances are bounded: $0 \le \kappa(t) \le K < \infty$. We now solve the finite-coupling optimal control problem within the single-capacitor switched-transformer architecture~\eqref{eq:switched-tf} \emph{analytically for every mode index $n \ge 1$}.
+
+\begin{theorem}[Exact Bang-Bang Optimal $n$-th Singular Value $p_n^*(T,K)$]\label{thm:bangbang}
+Fix $\alpha > 0$, coupling cap $K > 0$, horizon $T > 0$, and mode index $n \ge 1$. Over all measurable schedules $0 \le \kappa(t) \le K$ in the single-capacitor switched-transformer model~\eqref{eq:switched-tf} ($\dot{z} = -(\alpha+\kappa)z + \sqrt{2\kappa}\,f$, $z(0)=0$, $Ff = \sqrt{2\alpha}\,z$), define for $p \in (0, 1)$ with $\lambda = 1/p$ the quadratic $D(w) = \alpha w^2 - (\alpha + K)w + K\lambda$ and transit times
+\begin{equation}\label{eq:transit-times}
+  t_+(p) = \int_0^\lambda \frac{dw}{2D(w)}, \qquad t_-(p) = \int_{-\infty}^0 \frac{dw}{2D(w)}, \qquad t_0(p) = \frac{-\ln(1 - p)}{2\alpha},
+\end{equation}
+setting $T_n(p) = n(t_+(p) + t_0(p)) + (n - 1)t_-(p)$ whenever $D(w) > 0$ on $[0, \lambda]$ (and $T_n(p) = +\infty$ otherwise). Then the exact maximum $n$-th squared singular value $p_n^*(T, K)$ is the unique root of $T_n(p) = T$, attained deterministically by the open-loop bang-bang schedule: start at $\kappa = K$ for duration $t_+$, switch to $\kappa = 0$ for duration $t_0$, and repeat $(n-1)$ times with $\kappa = K$ for duration $t_- + t_+$ followed by $\kappa = 0$ for duration $t_0$.
+\end{theorem}
+
+\begin{proof}
+If $\kappa \equiv 0$ a.e., then $F = 0$ and $p_n = 0$ trivially, so we consider schedules nonzero on a set of positive measure. The eigenvalue equation $F^* F f = p f$ ($\lambda = 1/p$) is equivalent to the two-point Hamiltonian boundary-value problem
+\begin{equation}\label{eq:ham-bvp}
+  \dot{z} = -(\alpha + \kappa)z + 2\kappa\lambda r,\qquad \dot{r} = (\alpha + \kappa)r - 2\alpha z,\qquad z(0) = 0,\quad r(T) = 0,\quad f = \lambda\sqrt{2\kappa}\,r.
+\end{equation}
+All positive eigenvalues are simple and nonzero solutions never vanish, permitting the continuous Pr\"ufer lift $z = \rho\sin\theta$, $r = \rho\cos\theta$, $\theta(0) = 0$, which satisfies
+\begin{equation}\label{eq:prufer}
+  \dot{\theta} \;=\; 2\alpha\sin^2\theta - 2(\alpha + \kappa)\sin\theta\cos\theta + 2\kappa\lambda\cos^2\theta.
+\end{equation}
+Whenever $\kappa$ is nonzero on a set of positive measure, differentiating the scalar flow shows $\theta(T; \lambda)$ is strictly increasing in $\lambda$ (crossings of $\cos\theta = 0$ are isolated because $\dot{\theta} = 2\alpha > 0$ there), while $\theta(T; 0) = 0$. Therefore $p_n \ge p$ holds if and only if $\theta(T; 1/p) \ge (n - \frac{1}{2})\pi$.
+
+The coefficient of $\kappa$ in~\eqref{eq:prufer} is $2\cos^2\theta(\lambda - \tan\theta)$, so the pointwise maximum of the right-hand side over $\kappa \in [0, K]$ is a globally Lipschitz function of $\theta$ selecting $\kappa = K$ for $\tan\theta < \lambda$ and $\kappa = 0$ for $\tan\theta > \lambda$. By scalar ODE comparison, this deterministic trajectory dominates every measurable schedule. Passing to the projective coordinate $w = \tan\theta$ gives $\dot{w} = 2\alpha w(w-1) + 2\kappa(\lambda - w)$: on $[0, \lambda]$ with $\kappa = K$, $\dot{w} = 2D(w)$ takes time $t_+(p)$; on $(\lambda, \infty)$ with $\kappa = 0$, $\int_\lambda^\infty \frac{dw}{2\alpha w(w-1)} = -\ln(1-p)/(2\alpha) = t_0(p)$; and after each vertical crossing from $-\infty$ to $0$ with $\kappa = K$, $\dot{w} = 2D(w)$ takes time $t_-(p)$. On the feasible interval where $D(w) > 0$ on $[0, \lambda]$, the maximized angular speed $F_{\max}(\theta; \lambda) = 2\alpha\sin^2\theta - 2\alpha\sin\theta\cos\theta + 2K\cos^2\theta(\lambda - \tan\theta)_+$ is nondecreasing in $\lambda$ everywhere and strictly increasing near $\theta = 0$, making $T_n(p)$ strictly increasing and continuous in $p$; as $p$ approaches the upper barrier (or $1$), $T_n(p) \to +\infty$, while for sufficiently large $\lambda$ (small $p$), $D(w) \ge c(w^2 + \lambda)$ for a constant $c > 0$, driving $t_\pm(p), t_0(p) \to 0$ and hence $T_n(p) \to 0$. Thus $T_n(p) = T$ has a unique root, and $t_\pm(p) \to 0$ as $K \to \infty$ smoothly recovers the unconstrained supremum $1 - e^{-2\alpha T/n}$.
+\end{proof}
+
+\begin{corollary}[Exact Weak-Coupling Impedance-Mismatch Phase Transition at $K = \alpha$]\label{cor:weak-cap}
+The quadratic $D(w) = \alpha w^2 - (\alpha+K)w + K/p$ has vertex $w_{\mathrm{vert}} = \frac{\alpha+K}{2\alpha}$ with $D(w_{\mathrm{vert}}) = \frac{K}{p} - \frac{(\alpha+K)^2}{4\alpha}$. Consequently, within the single-capacitor switched-transformer architecture~\eqref{eq:switched-tf}:
+\begin{enumerate}
+\item \emph{(Strong coupling $K \ge \alpha$.)} Whenever $D(w_{\mathrm{vert}}) \le 0$, we have $\frac{K}{p} \le \frac{(\alpha+K)^2}{4\alpha}$, hence $\lambda := 1/p \le \frac{(\alpha+K)^2}{4\alpha K} \le \frac{\alpha+K}{2\alpha} = w_{\mathrm{vert}}$ (since $K \ge \alpha \implies \alpha + K \le 2K$, with strict $D(w_{\mathrm{vert}}) > 0$ at $K = \alpha$ for all $p < 1$), while $D(\lambda) = \alpha(1-p)/p^2 > 0$. Thus $D(w) > 0$ strictly everywhere on $(-\infty, 1/p]$ for all $p \in (0, 1)$, and every $p \in (0, 1)$ is attained at finite horizon $T_n(p) < \infty$.
+\item \emph{(Weak coupling $K < \alpha$.)} For $p \ge p_{\mathrm{mis}} := \frac{4\alpha K}{(\alpha+K)^2} = 1 - \left(\frac{\alpha - K}{\alpha + K}\right)^2$, $w_{\mathrm{vert}} < 1/p$ and $D$ develops a positive trapping root in $(0, 1/p)$. Hence for every finite horizon $T < \infty$ and every measurable schedule $0 \le \kappa(t) \le K < \alpha$,
+\begin{equation}\label{eq:weak-cap}
+  \|F\|_{\mathrm{op}}^2 \;=\; p_1(F) \;<\; \frac{4\alpha K}{(\alpha + K)^2},
+\end{equation}
+strictly below the static DC impedance-mismatch ceiling (whereas constant $\kappa \equiv K$ attains equality in operator norm on the infinite half-line $T = \infty$).
+\end{enumerate}
+\end{corollary}
+
+\begin{figure}[!t]
+\centering
+\providecolor{failsK}{RGB}{204,58,52}
+\providecolor{holdsK}{RGB}{20,130,85}
+\providecolor{archBlue}{RGB}{34,94,168}
+\providecolor{archAmber}{RGB}{196,112,18}
+\begin{tikzpicture}
+\begin{axis}[
+  name=axA,
+  width=13.20cm, height=4.15cm,
+  scale only axis,
+  xmin=0, xmax=3.0,
+  ymin=-0.45, ymax=5.15,
+  xtick={0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0},
+  ytick={0, 1, 2, 3, 4},
+  xlabel={Time $t \in [0, T]$ ($\alpha = 1$, $T = 3$, $K = 4$)},
+  ylabel={Coupling rate $\kappa(t)$},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\footnotesize},
+  tick label style={font=\footnotesize},
+  grid=major, grid style={black!10},
+  legend style={font=\tiny, at={(0.985,0.97)}, anchor=north east, fill=white, fill opacity=0.96,
+                draw=black!25, rounded corners=2pt, inner sep=2.0pt, row sep=0.2pt,
+                cells={anchor=west}, legend columns=2, column sep=5pt},
+  title={(a) Exact bang-bang optimal coupling schedule $\kappa^*(t)$ for $p_3^*(3, 4) = 0.651434$ (Thm.~\ref{thm:bangbang})},
+  title style={font=\footnotesize\bfseries, anchor=south west, at={(0,1.02)}},
+  clip=true,
+]
+  \addplot[draw=none, fill=holdsK!16, forget plot]
+    coordinates {(0,0) (0,4) (0.33891,4) (0.33891,0)} \closedcycle;
+  \addplot[draw=none, fill=holdsK!16, forget plot]
+    coordinates {(0.86588,0) (0.86588,4) (1.40598,4) (1.40598,0)} \closedcycle;
+  \addplot[draw=none, fill=holdsK!16, forget plot]
+    coordinates {(1.93294,0) (1.93294,4) (2.47304,4) (2.47304,0)} \closedcycle;
+
+  \addplot[holdsK, line width=1.80pt]
+    coordinates {
+      (0,4) (0.33891,4) (0.33891,0) (0.86588,0)
+      (0.86588,4) (1.40598,4) (1.40598,0) (1.93294,0)
+      (1.93294,4) (2.47304,4) (2.47304,0) (3.00000,0)
+    };
+  \addlegendentry{Optimal bang-bang $\kappa^*(t) \in \{0, K\}$}
+
+  \addplot[archBlue, densely dashed, line width=1.35pt]
+    coordinates {(0,4) (3.0,4)};
+  \addlegendentry{Constant coupling $\kappa \equiv K = 4$}
+
+  \node[font=\scriptsize, text=holdsK!90!black, align=center] at (axis cs:0.169, 2.0)
+    {\textbf{ON}\\[-1pt]$t_+$\\[-1pt]$0.339$};
+  \node[font=\tiny, text=black!75, align=center] at (axis cs:0.602, 1.45)
+    {OFF\\[-1pt]$t_0 = 0.527$};
+  \node[font=\scriptsize, text=holdsK!90!black, align=center] at (axis cs:1.136, 2.0)
+    {\textbf{ON}\\[-1pt]$t_-+t_+$\\[-1pt]$0.540$};
+  \node[font=\tiny, text=black!75, align=center] at (axis cs:1.669, 1.45)
+    {OFF\\[-1pt]$t_0 = 0.527$};
+  \node[font=\scriptsize, text=holdsK!90!black, align=center] at (axis cs:2.203, 2.0)
+    {\textbf{ON}\\[-1pt]$t_-+t_+$\\[-1pt]$0.540$};
+  \node[font=\tiny, text=black!75, align=center] at (axis cs:2.737, 1.45)
+    {OFF\\[-1pt]$t_0 = 0.527$};
+\end{axis}
+
+\begin{axis}[
+  name=axB,
+  at={(axA.below south west)}, anchor=above north west, yshift=-0.42cm,
+  width=13.20cm, height=4.75cm,
+  scale only axis,
+  xmin=0.65, xmax=5.35,
+  ymin=0.0, ymax=0.98,
+  xtick={1, 2, 3, 4, 5},
+  xticklabels={Mode $1$, Mode $2$, Mode $3$, Mode $4$, Mode $5$},
+  ytick={0.0, 0.2, 0.4, 0.6, 0.8},
+  xlabel={Singular-value mode index $j$ ($\alpha = 1$, $T = 3$, $K = 4$)},
+  ylabel={Squared singular value $p_j$},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\footnotesize},
+  tick label style={font=\footnotesize},
+  grid=major, grid style={black!10},
+  legend style={font=\tiny, at={(0.985,0.97)}, anchor=north east, fill=white, fill opacity=0.96,
+                draw=black!25, rounded corners=2pt, inner sep=2.2pt, row sep=0.25pt,
+                cells={anchor=west}},
+  title={(b) Constant vs.\ bang-bang dichotomy (Thm.~\ref{thm:fredholm}): mode-$3$ efficiency vs.\ Fredholm log-budget},
+  title style={font=\footnotesize\bfseries, anchor=south west, at={(0,1.02)}},
+  clip=true,
+]
+  \addplot[holdsK, line width=1.75pt, mark=square*, mark size=2.6pt]
+    coordinates {(1,0.8378) (2,0.7117) (3,0.6474) (4,0.2398) (5,0.2102)};
+  \addlegendentry{Bang-bang $p_3^*$ ($48$-cell; exact total budget $= 5.470$)}
+
+  \addplot[archBlue, densely dashed, line width=1.65pt, mark=*, mark size=2.4pt, mark options={solid}]
+    coordinates {(1,0.6154) (2,0.5513) (3,0.4682) (4,0.3846) (5,0.3108)};
+  \addlegendentry{Constant $\kappa \equiv 4$ ($32$-cell; \textbf{max total budget} $= 5.712$)}
+
+  \addplot[only marks, mark=star, mark size=4.2pt, line width=1.1pt, archAmber!95!black]
+    coordinates {(3,0.65143)};
+  \addlegendentry{Exact continuous $p_3^*(3,4) = 0.6514$ (vs.\ const.\ $0.4736$)}
+
+  \draw[->, >=Latex, line width=1.15pt, holdsK!95!black]
+    (axis cs:3.0, 0.495) -- (axis cs:3.0, 0.625);
+  \node[font=\scriptsize, text=holdsK!90!black, align=left, anchor=west, fill=white, fill opacity=0.93,
+        text opacity=1, inner sep=1.4pt, rounded corners=1pt] at (axis cs:3.55, 0.545)
+    {Bang-bang wins $p_3$: $+37.5\%$\\[-1pt](concentrates budget on $j \le 3$)};
+  \draw[->, >=Latex, line width=0.75pt, holdsK!90!black] (axis cs:3.52, 0.55) -- (axis cs:3.08, 0.56);
+
+  \node[font=\scriptsize, text=archBlue!90!black, align=left, anchor=south west, fill=white, fill opacity=0.93,
+        text opacity=1, inner sep=1.5pt, rounded corners=1pt] at (axis cs:0.75, 0.05)
+    {\textbf{Theorem~\ref{thm:fredholm} dichotomy:} constant $\kappa \equiv 4$ uniquely maximizes\\[-1pt]total budget $-\ln\det(I-FF^*) = 5.712 > 5.470$ (LTI $\kappa\equiv 1$: $4.054$)};
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Exact bounded-coupling bang-bang schedule and constant-versus-bang-bang dichotomy ($\alpha = 1$, $T = 3$, $K = 4$).}
+(a)~Exact deterministic open-loop bang-bang schedule $\kappa^*(t) \in \{0, 4\}$ maximizing the third squared singular value $p_3^*(3, 4) = 0.651434$ (Theorem~\ref{thm:bangbang}), alternating charge pulses ($\kappa = 4$, durations $t_+ = 0.339$ and $t_- + t_+ = 0.540$) with isolated release intervals ($\kappa = 0$, duration $t_0 = 0.527$).
+(b)~First five compressed squared singular values comparing bang-bang switching ($48$-cell compression; green squares) against constant maximum coupling $\kappa \equiv 4$ ($32$-cell compression; blue circles). Bang-bang switching concentrates matching capacity into modes $1\text{--}3$, lifting $p_3$ by $+37.54\%$ over constant coupling ($0.4736 \to 0.6514$), whereas constant coupling $\kappa \equiv 4$ spreads capacity into higher modes ($j \ge 4$) to uniquely maximize the exact Fredholm total logarithmic budget ($5.712$ versus $5.470$; Theorem~\ref{thm:fredholm}).}
+\label{fig:bangbang}
+\end{figure}
+
+\begin{theorem}[Exact Finite-Time Fredholm Determinant and Constant vs.\ Bang-Bang Dichotomy]\label{thm:fredholm}
+For the one-capacitor switched-transformer system~\eqref{eq:switched-tf} with any bounded measurable schedule $0 \le \kappa(t) \le K$ on $[0, T]$, the exact Fredholm determinant of $I - F F^*$ is given in closed form by
+\begin{equation}\label{eq:fredholm-det}
+  \det(I - F F^*) \;=\; e^{-2\alpha T}\left[1 + 2\alpha\int_0^T \exp\!\left(2\int_0^t \bigl(\alpha - \kappa(u)\bigr)\,du\right)dt\right].
+\end{equation}
+Consequently:
+\begin{enumerate}
+\item \emph{(Constant-coupling optimum for total budget.)} Over all measurable $0 \le \kappa(t) \le K$, the total logarithmic matching budget $\sum_{j=1}^\infty -\ln(1 - p_j) = -\ln\det(I - F F^*)$ is \emph{uniquely maximized (up to null sets) by constant $\kappa(t) \equiv K$}---in sharp contrast to the mode-specific $n$-th singular value $p_n$ (Theorem~\ref{thm:bangbang}), which is strictly maximized by deterministic bang-bang switching between $K$ and $0$ (Figure~\ref{fig:bangbang}).
+\item \emph{(Exact zone-integrated Gram identity.)} At frequency spacing $\Omega = 2\pi/T$, the Fourier isometry $U_\omega$ of Corollary~\ref{cor:bode-fano} is unitary, so $\int_0^\Omega -\ln\det(I - U_\omega^* F^* F U_\omega)\,d\omega = \Omega\,[-\ln\det(I - F F^*)]$ identically.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $a(t) = \alpha + \kappa(t)$, $H(t) = \exp(-\int_0^t a)$, and $h(t) = \sqrt{2\alpha}\,H(t)$. Direct integration gives Volterra kernels $F(t,u) = 2\sqrt{\alpha\kappa(u)}\,H(t)/H(u)$ and $D = -I + V$ with $V(t,u) = 2\alpha H(t)/H(u)$ for $0 \le u < t \le T$ (zero for $u > t$). Since $\int_0^s 2a(u)H(u)^{-2}\,du = H(s)^{-2} - 1$, multiplying kernels yields the exact rank-one energy identity $F F^* + D D^* = I - h \otimes h^*$, so $D D^* - I$ is trace class. On $N$-cell equal-step projections $P$ of step $\Delta = T/N$, $P D D^* P - (PDP)(PDP)^* = P V(I - P) V^* P$ tends to zero in trace norm because $V$ is Hilbert--Schmidt and $P \uparrow I$ strongly; since lower-triangular $PDP$ has uniform diagonal entries $-1 + \alpha\Delta + O(\Delta^2)$, determinant continuity yields $\det(D D^*) = e^{-2\alpha T}$. Finally, $D = -I + V$ is invertible by Volterra iteration, and direct substitution confirms $D^{-1}h(t) = -\sqrt{2\alpha}\exp(\int_0^t (\alpha - \kappa(u))\,du)$, so applying the rank-one determinant lemma to $I - F F^* = D D^* + h \otimes h^*$ yields~\eqref{eq:fredholm-det}. Pointwise minimization of the positive integrand in~\eqref{eq:fredholm-det} uniquely selects $\kappa \equiv K$.
+\end{proof}
+
+
+\section{Beyond Stationary Passive Storage: Active Parametric Waterbed and Exact Pumped Maxwell Medium}\label{sec:active}
+
+When reverse passivity or stationary storage is violated---as in varactor-modulated metasurfaces \cite{WLMW26}, biased aperiodic reactive matchers \cite{OSEAM26}, or time-varying permeability $\mu(t)$---energy exchange with the external pump lifts the passive barriers of Sections~\ref{sec:lti-dom}--\ref{sec:bounded-coupling}, governed instead by two sharp structural principles.
+
+\begin{proposition}[Classical Rational Carrier Waterbed Applied to Stable Active Floquet Models]\label{prop:waterbed}
+Let $r(s) = \Gamma_{00}(s)$ be a real-symmetric ($r(\bar{s}) = \overline{r(s)}$), causal, exponentially stable rational Floquet carrier reflection function (all poles $\{p_m\}$ strictly in $\Re p_m < 0$, and no zeros on the imaginary axis) with low-frequency expansion $r(s) = -1 + 2\tau_{\mathrm{eff}} s + O(s^2)$ and right-half-plane zeros $\{z_k\}$ ($\Re z_k > 0$, counted with multiplicity). Applying the classical rational Bode/Freudenberg--Looze integral identity \cite{FL85} over positive angular frequencies $u > 0$ gives
+\begin{equation}\label{eq:waterbed}
+  \frac{1}{\pi}\int_{\substack{u > 0 \\ |r(iu)| < 1}} \ln\frac{1}{|r(iu)|}\,\frac{du}{u^2} - \frac{1}{\pi}\int_{\substack{u > 0 \\ |r(iu)| > 1}} \ln|r(iu)|\,\frac{du}{u^2} \;=\; \tau_{\mathrm{eff}} - \sum_{\Re z_k > 0} \Re\!\left(\frac{1}{z_k}\right).
+\end{equation}
+Thus, for any stable rational electric/capacitive modulation where $\tau_{\mathrm{eff}} = \tau$, surpassing the static Rozanov integral on the attenuation set $\{u > 0 : |r(iu)| < 1\}$ strictly requires compulsory parametric reflection gain ($|r(iu)| > 1$) on the complement of the attenuation set paying the exact deficit (up to Blaschke zeros).
+\end{proposition}
+
+\begin{proof}
+Because $r(0) = -1$ and $r$ is rational, real-symmetric, and free of imaginary-axis zeros, write $r(s) = -\prod_j (1 - s/z_j)/\prod_m (1 - s/p_m)$, grouping non-real roots into complex-conjugate pairs. Integrating each real factor $1 - iu/a$ or conjugate pair $(1 - iu/a)(1 - iu/\bar{a})$ as a unit (so the odd linear term at $u = 0$ cancels cleanly), the elementary integrals $\frac{1}{\pi}\int_0^\infty \ln|1 - iu/a|\,du/u^2 = \frac{1}{2}|\Re(1/a)|$ (for real $a$) and $\frac{1}{\pi}\int_0^\infty \ln|(1 - iu/a)(1 - iu/\bar{a})|\,du/u^2 = |\Re(1/a)|$ (for a conjugate pair) contribute $\frac{1}{2}|\Re(1/a)|$ per root---namely $+\frac{1}{2}\Re(1/a)$ when $\Re a > 0$ and $-\frac{1}{2}\Re(1/a)$ when $\Re a < 0$. Because all poles lie in $\Re p_m < 0$, subtracting the zero contributions from the pole contributions yields
+\[
+  \frac{1}{\pi}\int_0^\infty \ln\frac{1}{|r(iu)|}\,\frac{du}{u^2} \;=\; \frac{1}{2}\left(\sum_j \frac{1}{z_j} - \sum_m \frac{1}{p_m}\right) - \sum_{\Re z_k > 0} \Re\!\left(\frac{1}{z_k}\right).
+\]
+Differentiating $r(s) = -1 + (\sum_j z_j^{-1} - \sum_m p_m^{-1})s + O(s^2)$ gives $\tau_{\mathrm{eff}} = r'(0)/2 = \frac{1}{2}(\sum_j z_j^{-1} - \sum_m p_m^{-1})$, yielding~\eqref{eq:waterbed}.
+\end{proof}
+
+\begin{theorem}[Exact Solvable Stable Pumped Maxwell Medium: Contractive Carrier Without Passivity]\label{thm:pumped-slab}
+Normalize $c = Z_0 = 1$ on $0 < z < d$ with impedance-matched time-varying permittivity and permeability $\varepsilon(t) = \mu(t) = n(t) > 0$, parametrized in optical time $u$ by $t(u) = u + b\sin u$ ($0 < b < 1$), $n(t(u)) = 1 + b\cos u$. Then:
+\begin{enumerate}
+\item The PEC-backed reflection operator has the exact stable, finite-memory closed form
+\begin{equation}\label{eq:pumped-op}
+  y(t) \;=\; -\psi'(t)\, x(\psi(t)), \qquad \psi(t(u)) \;=\; t(u - 2d).
+\end{equation}
+\item The period-averaged carrier reflection $r(s) = -\langle e^{-s(t - \psi(t))}\rangle_t$ is contractive on the imaginary axis ($|r(i\omega)| \le 1$ for all $\omega \in \mathbb{R}$), yet whenever $d \notin \pi\mathbb{Z}$ (so $\psi' \not\equiv 1$; for $d \in \pi\mathbb{Z}$ the device reduces to a lossless pure delay), the device is \emph{not} passive: its full DC reflected power equals $\langle (\psi')^2 \rangle_t > 1$ (converting DC input into sideband energy; Figure~\ref{fig:pumped}).
+\item Its exact carrier DC half-slope is
+\begin{equation}\label{eq:pumped-slope}
+  \tau_{\mathrm{eff}} \;=\; \frac{r'(0)}{2} \;=\; d + \frac{b^2}{4}\sin(2d) \;\neq\; d\langle n\rangle_t \;=\; d\!\left(1 + \frac{b^2}{2}\right),
+\end{equation}
+oscillating above or below the static baseline $d$ depending on $\sin(2d)$ while obeying $\tau_{\mathrm{eff}} \le d\langle n\rangle_t$ directly from $\sin(2d) \le 2d$ (and by Cauchy--Schwarz in the general optical-time autocorrelation bound for arbitrary periodic $n(u) > 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\providecolor{failsK}{RGB}{204,58,52}
+\providecolor{holdsK}{RGB}{20,130,85}
+\providecolor{archBlue}{RGB}{34,94,168}
+\providecolor{archAmber}{RGB}{196,112,18}
+\providecolor{archSlate}{RGB}{90,98,110}
+\begin{tikzpicture}
+\begin{axis}[
+  name=axA,
+  width=13.20cm, height=4.75cm,
+  scale only axis,
+  xmin=0, xmax=3.20,
+  ymin=0, ymax=4.35,
+  xtick={0, 0.8, 1.5708, 2.4, 3.1416},
+  xticklabels={$0$, $0.8$, $\pi/2$, $2.4$, $\pi$},
+  ytick={0, 1.0, 2.0, 3.0, 4.0},
+  xlabel={Slab optical thickness $d$},
+  ylabel={Carrier DC half-slope $\tau_{\mathrm{eff}}(d)$},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\footnotesize},
+  tick label style={font=\footnotesize},
+  grid=major, grid style={black!10},
+  legend style={font=\tiny, at={(0.015,0.975)}, anchor=north west, fill=white, fill opacity=0.96,
+                draw=black!25, rounded corners=2pt, inner sep=1.5pt, row sep=0.05pt,
+                cells={anchor=west}},
+  title={(a) Pumped Maxwell slab ($\varepsilon=\mu=1+0.5\cos u$, Thm.~\ref{thm:pumped-slab}): $\tau_{\mathrm{eff}}(d)$ vs.\ bounds},
+  title style={font=\footnotesize\bfseries, anchor=south west, at={(0,1.02)}},
+  clip=true,
+]
+  \addplot[archBlue, densely dashed, line width=1.35pt]
+    coordinates {(0,0) (3.20,3.60)};
+  \addlegendentry{Time-averaged bound $d\langle n\rangle_t = 1.125\,d$}
+
+  \addplot[archSlate, dotted, line width=1.30pt]
+    coordinates {(0,0) (3.20,3.20)};
+  \addlegendentry{Static unmodulated baseline $d$}
+
+  \addplot[holdsK, line width=1.65pt]
+    coordinates {(0.0000,0.00000) (0.0314,0.03534) (0.0628,0.07067) (0.0942,0.10596) (0.1257,0.14121) (0.1571,0.17639) (0.1885,0.21150) (0.2199,0.24652) (0.2513,0.28144) (0.2827,0.31623) (0.3142,0.35090) (0.3456,0.38541) (0.3770,0.41978) (0.4084,0.45397) (0.4398,0.48798) (0.4712,0.52180) (0.5027,0.55543) (0.5341,0.58884) (0.5655,0.62204) (0.5969,0.65501) (0.6283,0.68776) (0.6597,0.72027) (0.6912,0.75254) (0.7226,0.78457) (0.7540,0.81636) (0.7854,0.84790) (0.8168,0.87919) (0.8482,0.91024) (0.8796,0.94104) (0.9111,0.97160) (0.9425,1.00192) (0.9739,1.03200) (1.0053,1.06186) (1.0367,1.09149) (1.0681,1.12091) (1.0996,1.15012) (1.1310,1.17913) (1.1624,1.20795) (1.1938,1.23659) (1.2252,1.26506) (1.2566,1.29337) (1.2881,1.32154) (1.3195,1.34958) (1.3509,1.37750) (1.3823,1.40531) (1.4137,1.43303) (1.4451,1.46068) (1.4765,1.48826) (1.5080,1.51580) (1.5394,1.54330) (1.5708,1.57080) (1.6022,1.59829) (1.6336,1.62579) (1.6650,1.65333) (1.6965,1.68092) (1.7279,1.70856) (1.7593,1.73628) (1.7907,1.76410) (1.8221,1.79201) (1.8535,1.82005) (1.8850,1.84822) (1.9164,1.87653) (1.9478,1.90500) (1.9792,1.93364) (2.0106,1.96246) (2.0420,1.99147) (2.0735,2.02068) (2.1049,2.05010) (2.1363,2.07973) (2.1677,2.10959) (2.1991,2.13967) (2.2305,2.16999) (2.2619,2.20055) (2.2934,2.23136) (2.3248,2.26240) (2.3562,2.29369) (2.3876,2.32523) (2.4190,2.35702) (2.4504,2.38905) (2.4819,2.42132) (2.5133,2.45383) (2.5447,2.48658) (2.5761,2.51955) (2.6075,2.55275) (2.6389,2.58617) (2.6704,2.61979) (2.7018,2.65361) (2.7332,2.68763) (2.7646,2.72182) (2.7960,2.75618) (2.8274,2.79070) (2.8588,2.82536) (2.8903,2.86016) (2.9217,2.89507) (2.9531,2.93009) (2.9845,2.96520) (3.0159,3.00039) (3.0473,3.03563) (3.0788,3.07093) (3.1102,3.10625) (3.1416,3.14159)};
+  \addlegendentry{Exact matched $\tau_{\mathrm{eff}}(d) = d + \frac{b^2}{4}\sin(2d)$}
+
+  \addplot[only marks, mark=*, mark size=2.6pt, holdsK!85!black]
+    coordinates {(0.8,0.86247) (1.6,1.59635) (2.4,2.33774)};
+  \addlegendentry{Floquet check ($N=48$, err $< 2\times 10^{-14}$)}
+
+  \addplot[archAmber, densely dashdotted, line width=1.35pt, mark=diamond*, mark size=2.8pt, mark options={solid}]
+    coordinates {(0.8,0.76641) (1.6,1.39257) (2.4,2.00427)};
+  \addlegendentry{$\mu$-only slab ($\varepsilon=1, \mu=1+0.5\cos t$; $N=48$)}
+
+  \node[font=\scriptsize, text=holdsK!90!black, align=left, anchor=west, fill=white, fill opacity=0.92,
+        text opacity=1, inner sep=1.3pt, rounded corners=1pt] at (axis cs:1.80, 0.72)
+    {Oscillates above $d$ on $(0, \pi/2)$\\[-1pt]and below $d$ on $(\pi/2, \pi)$,\\[-1pt]always strictly $\le d\langle n\rangle_t$};
+  \draw[->, >=Latex, line width=0.8pt, holdsK!90!black] (axis cs:2.15, 1.38) -- (axis cs:2.35, 2.22);
+\end{axis}
+
+\begin{axis}[
+  name=axB,
+  at={(axA.below south west)}, anchor=above north west, yshift=-0.42cm,
+  width=13.20cm, height=4.35cm,
+  scale only axis,
+  xmin=0, xmax=3.20,
+  ymin=0, ymax=1.14,
+  xtick={0, 0.8, 1.5708, 2.4, 3.1416},
+  xticklabels={$0$, $0.8$, $\pi/2$, $2.4$, $\pi$},
+  ytick={0.0, 0.2, 0.4, 0.6, 0.8, 1.0},
+  xlabel={Slab optical thickness $d$},
+  ylabel={DC sideband norm $\sqrt{\langle(\psi')^2\rangle_t - 1}$},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\footnotesize},
+  tick label style={font=\footnotesize},
+  grid=major, grid style={black!10},
+  legend style={font=\tiny, at={(0.50,0.05)}, anchor=south, fill=white, fill opacity=0.96,
+                draw=black!25, rounded corners=2pt, inner sep=2.2pt, row sep=0.25pt,
+                cells={anchor=west}},
+  title={(b) Contractive carrier ($|r(i\omega)|\le 1$) without passivity: DC sideband norm},
+  title style={font=\footnotesize\bfseries, anchor=south west, at={(0,1.02)}},
+  clip=true,
+]
+  \addplot[failsK, line width=1.65pt]
+    coordinates {(0.0000,0.00000) (0.0314,0.02300) (0.0628,0.04598) (0.0942,0.06894) (0.1257,0.09186) (0.1571,0.11473) (0.1885,0.13754) (0.2199,0.16028) (0.2513,0.18292) (0.2827,0.20546) (0.3142,0.22788) (0.3456,0.25016) (0.3770,0.27230) (0.4084,0.29426) (0.4398,0.31603) (0.4712,0.33760) (0.5027,0.35894) (0.5341,0.38004) (0.5655,0.40087) (0.5969,0.42141) (0.6283,0.44164) (0.6597,0.46153) (0.6912,0.48107) (0.7226,0.50022) (0.7540,0.51897) (0.7854,0.53728) (0.8168,0.55514) (0.8482,0.57252) (0.8796,0.58939) (0.9111,0.60572) (0.9425,0.62150) (0.9739,0.63670) (1.0053,0.65128) (1.0367,0.66524) (1.0681,0.67854) (1.0996,0.69116) (1.1310,0.70308) (1.1624,0.71427) (1.1938,0.72473) (1.2252,0.73442) (1.2566,0.74334) (1.2881,0.75146) (1.3195,0.75876) (1.3509,0.76524) (1.3823,0.77089) (1.4137,0.77568) (1.4451,0.77962) (1.4765,0.78268) (1.5080,0.78488) (1.5394,0.78620) (1.5708,0.78664) (1.6022,0.78620) (1.6336,0.78488) (1.6650,0.78268) (1.6965,0.77962) (1.7279,0.77568) (1.7593,0.77089) (1.7907,0.76524) (1.8221,0.75876) (1.8535,0.75146) (1.8850,0.74334) (1.9164,0.73442) (1.9478,0.72473) (1.9792,0.71427) (2.0106,0.70308) (2.0420,0.69116) (2.0735,0.67854) (2.1049,0.66524) (2.1363,0.65128) (2.1677,0.63670) (2.1991,0.62150) (2.2305,0.60572) (2.2619,0.58939) (2.2934,0.57252) (2.3248,0.55514) (2.3562,0.53728) (2.3876,0.51897) (2.4190,0.50022) (2.4504,0.48107) (2.4819,0.46153) (2.5133,0.44164) (2.5447,0.42141) (2.5761,0.40087) (2.6075,0.38004) (2.6389,0.35894) (2.6704,0.33760) (2.7018,0.31603) (2.7332,0.29426) (2.7646,0.27230) (2.7960,0.25016) (2.8274,0.22788) (2.8588,0.20546) (2.8903,0.18292) (2.9217,0.16028) (2.9531,0.13754) (2.9845,0.11473) (3.0159,0.09186) (3.0473,0.06894) (3.0788,0.04598) (3.1102,0.02300) (3.1416,0.00000)};
+  \addlegendentry{Exact matched DC sideband norm (Theorem~\ref{thm:pumped-slab})}
+
+  \addplot[only marks, mark=*, mark size=2.6pt, failsK!85!black]
+    coordinates {(0.8,0.54564) (1.6,0.78626) (2.4,0.51163)};
+  \addlegendentry{Matched slab Floquet ($N=48$): $0.546, 0.786, 0.512$}
+
+  \addplot[only marks, mark=diamond*, mark size=2.8pt, archAmber]
+    coordinates {(0.8,0.52308) (1.6,0.77617) (2.4,0.57339)};
+  \addlegendentry{$\mu$-only slab Floquet ($N=48$): $0.523, 0.776, 0.573$}
+
+  \node[font=\scriptsize, text=failsK!90!black, align=left, anchor=north west, fill=white, fill opacity=0.93,
+        text opacity=1, inner sep=1.4pt, rounded corners=1pt] at (axis cs:0.06, 1.10)
+    {Carrier stays contractive\\[-1pt]$|r(i\omega)| \le 1$, yet total DC\\[-1pt]reflected power $= 1 + \|y_{\mathrm{sb}}\|_2^2 > 1$};
+
+  \node[font=\scriptsize, text=holdsK!90!black, anchor=east, fill=white, fill opacity=0.92,
+        text opacity=1, inner sep=1.2pt, rounded corners=1pt] at (axis cs:3.14, 0.68)
+    {Pure delay ($d = \pi$)};
+  \draw[->, >=Latex, line width=0.75pt, holdsK!90!black] (axis cs:3.10, 0.60) -- (axis cs:3.14, 0.04);
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Exactly solvable impedance-matched pumped Maxwell slab and $\mu$-only comparison ($b = 0.5$; Theorem~\ref{thm:pumped-slab} and \S\ref{subsec:active-checks}).}
+(a)~Carrier DC half-slope $\tau_{\mathrm{eff}}(d) = d + \frac{b^2}{4}\sin(2d)$ (green curve) versus the static baseline $d$ (dotted) and the time-averaged index bound $d\langle n\rangle_t = (1 + b^2/2)d$ (dashed blue), verified by independent $N = 48$ matrix-exponential Floquet calculations at $d \in \{0.8, 1.6, 2.4\}$ to within $2\times 10^{-14}$ (green circles), alongside $\mu$-only modulated slab slopes ($\varepsilon = 1, \mu = 1 + 0.5\cos t$; amber diamonds).
+(b)~DC sideband power norm $\sqrt{\langle(\psi')^2\rangle_t - 1}$ showing strictly positive parametric sideband pumping for every $d \notin \pi\mathbb{Z}$ despite a uniformly contractive carrier $|r(i\omega)| \le 1$, vanishing only at the lossless pure-delay thicknesses $d \in \pi\mathbb{Z}$.}
+\label{fig:pumped}
+\end{figure}
+
+
+\begin{proof}
+Because $\partial_z(E \pm H) = \mp\partial_t[n(E \pm H)]$, the characteristic fields $n(E \pm H)$ propagate at unit speed in optical time $u$ with zero internal interface reflections. Reflection from the PEC at $z = d$ shifts optical time by $2d$, giving $n(t(u)) y(t(u)) = -n(t(u-2d)) x(t(u-2d))$. Differentiating $\psi(t(u)) = t(u-2d)$ yields $\psi'(t(u)) = n(t(u-2d))/n(t(u))$, proving~\eqref{eq:pumped-op}. Testing $x(t) = e^{st}$ gives $r(s) = -\langle \psi'(t) e^{-s L(t)} \rangle_t$ with $L(t) = t - \psi(t)$; integrating the periodic derivative $\frac{d}{dt}e^{-sL}$ shows $r(s) = -\langle e^{-sL}\rangle_t$, so $|r(i\omega)| \le 1$ identically, whereas for $x \equiv 1$, $\|y\|_{\mathrm{avg}}^2 = \langle (\psi')^2\rangle_t > (\langle \psi'\rangle_t)^2 = 1$ by strict Cauchy--Schwarz. Finally, $r'(0)/2 = \frac{1}{2}\langle L\rangle_t = \frac{1}{4\pi}\int_0^{2\pi} [t(u) - t(u-2d)](1+b\cos u)\,du = d + \frac{b^2}{4}\sin(2d)$, whereas $\langle n\rangle_t = \frac{1}{2\pi}\int_0^{2\pi} (1+b\cos u)^2\,du = 1 + b^2/2$.
+\end{proof}
+
+
+\section{Certified Finite Calculations, Numerical Checks, and Idealized Model Reconstructions}\label{sec:numerics}
+
+The universal results of Sections~\ref{sec:breakdown}--\ref{sec:active} and Appendix~\ref{app:constants} are established by analytical proof. To provide concrete quantitative benchmarks, spot checks, and physical-scale illustrations, we accompany this paper with a self-contained deterministic reproduction archive containing three distinct classes of computation:
+\begin{enumerate}
+\item \textbf{$256$-bit ball/interval-arithmetic enclosures} for specified finite closed-form and bisection expressions---including the analytical lower bounds of Theorem~\ref{thm:filled-band} and Appendix~\ref{app:constants} (Theorem~\ref{thm:full-wavelength}), all $35$ bounded-coupling optima of Table~\ref{tab:optima}, exact Fredholm determinant identities, and pole/zero enclosures of the order-$26$ truncated active circuit;
+\item \textbf{Fixed-order and finite-cell numerical checks} ($512$-phase Gauss--Legendre grids on rounded double-precision nodes, $32$- and $48$-cell compressions, and $N = 48$ matrix-exponential slab propagators), where ball radii enclose arithmetic for the specified discrete expression rather than quadrature, discretization, or harmonic-truncation error; and
+\item \textbf{Idealized physical-parameter model reconstructions} evaluated on $128$ sampled arrival phases (which do not optimize over continuous arrival phase, enclose truncation error, or construct and replay the compactly supported pulse of Theorem~\ref{thm:full-wavelength}).
+\end{enumerate}
+
+Complete source code, reference outputs, and archival checksums are deposited in the companion public verification archive.
+
+\subsection{All-Arrival Breakdown of Spectral-Ratio Rozanov Metrics (Theorems~\ref{thm:filled-band}--\ref{thm:full-wavelength})}\label{subsec:breakdown-num}
+
+For the passive PEC-backed vacuum cavity ($d = \pi/2$) with positive Ohmic sheet $G(t) = 1 + \frac{4}{5}\cos t$ (Theorem~\ref{thm:filled-band}) and the full-wavelength finite-duration construction with $G(t) = 0.02 + 0.01\cos t$ (Theorem~\ref{thm:full-wavelength}, using the explicit conservative constants derived in Appendix~\ref{app:constants}, including Neumann path-sum bound $0.25710632 < 0.27$), Table~\ref{tab:breakdown} reports the $256$-bit ball enclosures of the analytical all-phase lower bounds alongside fixed-order numerical evaluations across $512$ uniformly spaced arrival phases (quadrature order $N = 96$; order $48$ and order $96$ agree to $\approx 8 \times 10^{-8}$). To contrast input-dependent spectral-ratio scoring with arrival-averaged reflected power, Table~\ref{tab:breakdown} (and Table~\ref{tab:wang} below) also reports the \emph{arrival-mean power-before-log score}
+\[
+  J_{\mathrm{pbl}} \;:=\; \int \frac{1}{2}\ln\frac{1}{\mathbb{E}_\phi|\Gamma_{\mathrm{eff}}(u;\phi)|^2}\,\frac{du}{u^2},
+\]
+evaluated over the same frequency integration band by averaging reflected spectral power across arrival phases $\phi$ \emph{before} taking the logarithm.
+
+\begin{table}[!t]
+\centering
+\caption{All-arrival spectral-ratio breakdown benchmarks (Theorems~\ref{thm:filled-band}--\ref{thm:full-wavelength} and Appendix~\ref{app:constants}). Reported decimals are rounded values of the $256$-bit certified expressions (for example, $1911.685994859\dots$ and $0.021524081\dots$ at $\delta = 10^{-5}$), not directed outward bounds.}
+\label{tab:breakdown}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\delta$ & Filled-band LB & Full-$(0,\infty)$ LB & Rel.\ $L^2$ energy & $512$-phase sampled & Arrival-mean \\
+ & ($\times$ static $\pi d$) & ($\times$ static $\pi d$) & diff.\ UB (rounded) & filled-band range ($\times\pi d$) & power-before-log ($\times\pi d$) \\
+\midrule
+$10^{-2}$ & $1.0987$ & --- & --- & --- & --- \\
+$10^{-3}$ & $18.3896$ & --- & --- & $19.6317$--$27.4134$ & $-13.4074$ \\
+$3 \times 10^{-4}$ & --- & --- & --- & $65.1121$--$87.9488$ & $-46.2273$ \\
+$10^{-4}$ & $193.9375$ & $153.7425$ & $0.06885$ & --- & --- \\
+$10^{-5}$ & $1952.0543$ & $1911.6860$ & $0.02152$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $\delta = 10^{-3}$, every sampled arrival phase exceeds $19.63\times$ the static Rozanov bound (mean $23.33\times$, strictly above the certified analytical minimum $18.39\times$, whereas the in-band carrier reflection integral over $[\delta, 1+2\delta]$ is $0.7209\times$ static and the full-axis carrier integral over $(0,\infty)$ is $\approx 0.9999\times \le 1\times$ per Theorem~\ref{thm:lti-dom}), while computing the logarithm \emph{after} arrival-phase energy averaging ($J_{\mathrm{pbl}}$) drops sharply negative ($-13.41\times$, and $-46.23\times$ at $\delta = 3 \times 10^{-4}$), directly illustrating the separation between spectral-ratio metrics and physical energy conservation. At $\delta = 10^{-5}$, even the full-wavelength nowhere-zero construction exceeds $1{,}911\times$ the static bound uniformly over all arrivals while differing from the reference pulse in relative energy by only $2.15\%$.
+
+\subsection{Finite-Horizon Singular Values, Bounded Coupling, and Total-Budget Dichotomy (Theorems~\ref{thm:hs-sv}--\ref{thm:fredholm})}\label{subsec:matching-num}
+
+Table~\ref{tab:optima} lists $256$-bit interval-arithmetic exact optimal $n$-th squared singular values $p_n^*(T, K)$ (Theorem~\ref{thm:bangbang}) at $\alpha = 1/(RC) = 1$, $T = 3$, across six coupling caps $K \in \{0.5, 1, 2, 4, 10, 40\}$ and $K = 10^4$, together with the unconstrained supremum $1 - e^{-6/n}$ (Theorem~\ref{thm:converse}).
+
+\begin{table}[!t]
+\centering
+\caption{Exact $256$-bit interval-arithmetic optimal $n$-th squared singular values $p_n^*(T,K)$ at $\alpha = 1/(RC) = 1$, $T = 3$ (Theorem~\ref{thm:bangbang}), versus the unconstrained passive LTV supremum $1 - e^{-6/n}$ (Theorem~\ref{thm:converse}).}
+\label{tab:optima}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Coupling cap $K/\alpha$ & $p_1^*(3, K)$ & $p_2^*(3, K)$ & $p_3^*(3, K)$ & $p_4^*(3, K)$ & $p_5^*(3, K)$ \\
+\midrule
+$0.5$ ($K < \alpha$, static cap $8/9 \approx 0.8889$) & $0.669785$ & $0.366150$ & $0.200754$ & $0.120524$ & $0.078757$ \\
+$1.0$ (critical $K = \alpha$) & $0.865872$ & $0.559645$ & $0.340733$ & $0.216905$ & $0.146574$ \\
+$2.0$ & $0.959416$ & $0.733179$ & $0.507469$ & $0.352039$ & $0.251689$ \\
+$4.0$ (benchmark) & $0.986266$ & $0.842046$ & $\mathbf{0.651434}$ & $0.494796$ & $0.379413$ \\
+$10.0$ & $0.994431$ & $0.907425$ & $0.766844$ & $0.634340$ & $0.525069$ \\
+$40.0$ & $0.996846$ & $0.938562$ & $0.835278$ & $0.731089$ & $0.639935$ \\
+$10^4$ & $0.997517$ & $0.950130$ & $0.864433$ & $0.776486$ & $0.698289$ \\
+\midrule
+\textbf{Unconstrained ($1 - e^{-6/n}$)} & $\mathbf{0.997521}$ & $\mathbf{0.950213}$ & $\mathbf{0.864665}$ & $\mathbf{0.776870}$ & $\mathbf{0.698806}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Key benchmark certifications at $\alpha = 1$, $T = 3$, $K = 4$:
+\begin{itemize}
+\item \textbf{Exact benchmark $p_3^*$ schedule:} $p_3^*(3, 4) = 0.65143378521006876865868699 \pm 1.91 \times 10^{-27}$, attained by switching ON ($\kappa = 4$) for $t_+ = 0.338914736952$, OFF ($\kappa = 0$) for $t_0 = 0.526963533716$, then repeating twice ON for $t_- + t_+ = 0.540097330950$ and OFF for $t_0$. A $48$-cell exact compression of this schedule gives rounded compressed squared singular values $[0.837826, 0.711716, 0.647399, 0.239797, 0.210164]$ (compressed budget $5.114749$).
+\item \textbf{Total-budget vs.\ mode-specific dichotomy (Theorem~\ref{thm:fredholm}):} At $K = 4$, $T = 3$, constant coupling $\kappa \equiv 4$ attains the unique maximum total logarithmic budget $6 - \ln(4/3 - e^{-18}/3) = 5.712318$ (zone-integrated transmission Gram $11.963851 \le 4\pi = 12.566371$). Its continuous third squared singular value satisfies the exact scalar Sturm--Liouville boundary problem $z'' + \beta^2 z = 0$, $z(0) = 0$, $z'(3) + 5 z(3) = 0$, yielding $3\beta + \arctan(\beta/5) = 3\pi$ ($\beta = 2.963259657122$) and $p_3(\kappa \equiv 4) = 16/(25 + \beta^2) = 0.473640320646$ (rounded $32$-cell compression $0.468175$). Conversely, the bang-bang $p_3^*$ optimizer boosts third-mode efficiency by $+37.54\%$ to $p_3^* = 0.651434$ while reducing total log-budget strictly to $5.470184$ (zone-integrated Gram $11.456727$). Direct matched LTI coupling ($\kappa \equiv 1$) gives total log-budget $6 - \ln 7 = 4.054090$ (and saturates the steady-state Bode--Fano integral at $3.1415926535897932384626434 \pm 1.68 \times 10^{-26}$).
+\item \textbf{Weak-coupling barrier ($K < \alpha$, Corollary~\ref{cor:weak-cap}):} For $K = 0.5$ (exact static mismatch ceiling $4\alpha K/(\alpha+K)^2 = 8/9 \approx 0.8889$), Table~\ref{tab:optima} confirms $p_1^*(3, 0.5) = 0.669785 < 8/9$, with the initial upper bracket in the verified bisection anchored strictly at the mismatch ceiling.
+\item \textbf{$\ell^1$-closure converse and prescribed-pulse sharpness (Theorems~\ref{thm:converse} and~\ref{thm:prescribed-pulse}):} For the target singular-value list $[0.75, 0.50, 0.25]$ (list budget $\ln(32/3) = 2.367124$, total release time $1.183562 = \frac{1}{2}\ln(32/3)$) at $\varepsilon = 10^{-3}$ (switched-schedule total charge-plus-release time $1.186562$, exact switched-schedule log-budget $2.373123$ including charging slots), certified mode lower bounds reach $[0.74999925, 0.49999950, 0.24999975]$ with certified $\ell^1$ error upper bound $0.006005$ (and at $\varepsilon = 10^{-4}$, total time $1.183862$, charge squared norm $0.99999999$, and Hilbert--Schmidt defect bound $0.024495$). For the prescribed constant real pulse $f \equiv 1$ on $T = 3$ (input energy $3$), the exact relative efficiency ceiling~\eqref{eq:prescribed-pulse} equals $1 - (1 - e^{-6})/6 = 0.833746458696$, and the regularized signed transformer at $\varepsilon = 10^{-4}$ achieves a certified energy deficit relative to input energy $3$ of $\le 3.33 \times 10^{-9}$.
+\end{itemize}
+
+\needspace{5\baselineskip}
+\subsection{Active Parametric Waterbed, Pumped Maxwell Medium, Polarization Check, and Shared-DC Control}\label{subsec:active-checks}
+
+\begin{itemize}
+\item \textbf{Active rational waterbed (Proposition~\ref{prop:waterbed}):} For the active modulated circuit ($G = 0.01$, $L = 1$, $C(t) = 1 + 0.6\cos(2t)$) truncated at harmonic order $N = 26$, $256$-bit ball arithmetic certifies for this \emph{order-$26$ truncated rational model} that all $106$ poles lie strictly in the left half-plane (maximum real part $-0.3941821844331920$), exactly $2$ right-half-plane zeros contribute Blaschke correction $0.9985339597409190$, the signed waterbed value is $0.0014660402590810$, and the algebraic identity residual is $< 9.2 \times 10^{-72}$ (matching independent floating-point quadrature of loss $0.01344356504151$ minus gain $0.01197752478247$ to $-5.85 \times 10^{-14}$; neither check certifies an infinite harmonic-order limit).
+\item \textbf{Impedance-matched pumped medium and $\mu$-only slabs (Theorem~\ref{thm:pumped-slab}):} For $\varepsilon(t) = \mu(t) = n(t) = 1 + 0.5\cos u$ at widths $d \in \{0.8, 1.6, 2.4\}$, the exact analytical carrier half-slopes $d + \frac{b^2}{4}\sin(2d) = \{0.862473350190094, 1.596351616035776, 2.337739711947760\}$ agree with independent matrix-exponential Floquet transfer calculations ($N = 48$) to within $2 \times 10^{-14}$ (and strictly differ from $d\langle n\rangle_t = \{0.9, 1.8, 2.7\}$), with nonzero DC sideband power norms $\{0.5456, 0.7863, 0.5116\}$ confirming non-passivity despite contractive $|r(i\omega)| \le 1$ (Figure~\ref{fig:pumped}). For $\mu$-only modulation ($\mu = 1 + 0.5\cos t$, $\varepsilon = 1$), $N = 48$ matrix-exponential half-slopes are $\{0.76641255, 1.39256867, 2.00427069\}$, distinct from both static $d$ and $d\langle\mu\rangle$.
+\item \textbf{Multi-polarization outer check and shared-DC negative control (Theorem~\ref{thm:matrix-storage} and Proposition~\ref{prop:floquet-obstruction}):} For two independent matched shunt channels ($\tau_1 = 1$, $\tau_2 = 2$, rational outer reflections $-1/(1 + 2\tau_k s)$ with residual admittances identically $1$), the certified matrix log-determinant integral equals $3\pi = 9.42477796076938$ (saturating $\pi\tr M$, with $|\det R(i)| = 0.108465$). By contrast, a static shifted single-channel rational shunt $r(s) = -1/(1 + 2s)$ evaluated on the Floquet harmonic block $k \in \{-1, 0, 1\}$ at spacing $\Omega = 1$ gives certified $|\det\mathbf{S}_{\mathrm{blk}}(0)| = |r(-i)r(0)r(i)| = 1/5 = 0.2000000000000000 < 1$, confirming trivial divergence of common-DC sideband log-determinants even without modulation.
+\end{itemize}
+
+\subsection{Idealized Reconstructions of Published Resistive and Varactor Metasurface Models}\label{subsec:models}
+
+To illustrate the practical impact of Theorems~\ref{thm:filled-band}--\ref{thm:waterfilling} on realistic device scales, we evaluated idealized Floquet reconstructions built strictly from the published model parameters of Ciabattoni et al.~\cite{CHM25} (Supplemental Table~S1) and Wang et al.~\cite{WLMW26} (Fig.~2(c) and Eq.~10). These are idealized model reconstructions from published parameters rather than reanalyses of raw experimental measurements (Figure~\ref{fig:metasurfaces}).
+
+\begin{figure}[!t]
+\centering
+\providecolor{failsK}{RGB}{204,58,52}
+\providecolor{holdsK}{RGB}{20,130,85}
+\providecolor{archBlue}{RGB}{34,94,168}
+\providecolor{archAmber}{RGB}{196,112,18}
+\providecolor{archTeal}{RGB}{16,128,136}
+\begin{tikzpicture}
+\begin{axis}[
+  name=axA,
+  width=11.00cm, height=4.45cm,
+  scale only axis,
+  xmin=0, xmax=105,
+  ymin=0.35, ymax=4.65,
+  xtick={0, 20, 40, 60, 80, 100},
+  xticklabels={$0\%$, $20\%$, $40\%$, $60\%$, $80\%$, $100\%$},
+  ytick={1, 2, 3, 4},
+  yticklabels={
+    {Sync.\ opt.\ phase},
+    {Sync.\ $\pi/2$ phase},
+    {Static sheet},
+    {Unknown arrival}
+  },
+  xlabel={Net absorbed pulse energy (\% of incident $8\text{--}80\text{ MHz}$ energy)},
+  xlabel style={font=\footnotesize},
+  tick label style={font=\footnotesize},
+  xmajorgrids=true, grid style={black!10},
+  title={(a) Idealized Ciabattoni et al.\ (2025) model ($128$ phases; zero pump work)},
+  title style={font=\footnotesize\bfseries, anchor=south west, at={(0,1.02)}},
+  clip=true,
+]
+  \addplot[draw=none, fill=holdsK!10, forget plot]
+    coordinates {(0,0.35) (80.85,0.35) (80.85,4.65) (0,4.65)} \closedcycle;
+  \addplot[holdsK, densely dashed, line width=1.45pt, forget plot]
+    coordinates {(80.85,0.35) (80.85,4.65)};
+
+  \draw[failsK!65!black, line width=3.4pt, line cap=round] (axis cs:33.74, 4) -- (axis cs:76.96, 4);
+  \addplot[only marks, mark=|, mark size=4.5pt, line width=1.4pt, failsK!80!black, forget plot]
+    coordinates {(33.74,4) (76.96,4)};
+  \addplot[only marks, mark=diamond*, mark size=3.4pt, failsK, forget plot]
+    coordinates {(57.92,4)};
+  \node[font=\scriptsize, text=failsK!90!black, anchor=south, fill=white, fill opacity=0.90,
+        text opacity=1, inner sep=1pt] at (axis cs:57.92, 4.16)
+    {Mean \textbf{57.92\%} (33.7--77.0\%)};
+
+  \draw[archBlue, line width=4.0pt, line cap=round] (axis cs:0, 3) -- (axis cs:74.49, 3);
+  \addplot[only marks, mark=square*, mark size=2.8pt, archBlue, forget plot]
+    coordinates {(74.49,3)};
+  \node[font=\scriptsize, text=archBlue!90!black, anchor=south, fill=white, fill opacity=0.90,
+        text opacity=1, inner sep=1pt] at (axis cs:70.0, 3.16) {74.49\%};
+
+  \draw[archTeal, line width=4.0pt, line cap=round] (axis cs:0, 2) -- (axis cs:86.40, 2);
+  \addplot[only marks, mark=triangle*, mark size=3.2pt, archTeal, forget plot]
+    coordinates {(86.40,2)};
+  \node[font=\scriptsize, text=archTeal!90!black, anchor=west] at (axis cs:87.8, 2.0) {86.40\%};
+
+  \draw[archAmber, line width=4.0pt, line cap=round] (axis cs:0, 1) -- (axis cs:88.66, 1);
+  \addplot[only marks, mark=star, mark size=3.8pt, line width=1.1pt, archAmber!95!black, forget plot]
+    coordinates {(88.66,1)};
+  \node[font=\scriptsize, text=archAmber!90!black, anchor=west] at (axis cs:90.0, 1.0) {\textbf{88.66\%}};
+
+  \node[font=\tiny, text=holdsK!90!black, align=left, anchor=north west, fill=white, fill opacity=0.93,
+        text opacity=1, inner sep=1.3pt, rounded corners=1pt] at (axis cs:1.8, 4.52)
+    {Thm.~\ref{thm:waterfilling} LTI ceiling:\\[-1pt]\textbf{80.85\%} (unknown $\phi$)};
+
+  \node[font=\scriptsize, text=archAmber!90!black, align=left, anchor=north west, fill=white, fill opacity=0.92,
+        text opacity=1, inner sep=1.4pt, rounded corners=1pt] at (axis cs:82.2, 4.52)
+    {Synchronized\\[-1pt]surpasses LTI\\[-1pt]ceiling cleanly};
+\end{axis}
+
+\begin{axis}[
+  name=axB,
+  at={(axA.south west)}, anchor=north west, yshift=-2.15cm,
+  width=11.00cm, height=4.85cm,
+  scale only axis,
+  axis y line*=left,
+  xmin=-0.04, xmax=0.64,
+  ymin=0, ymax=76,
+  xtick={0.0, 0.2, 0.4, 0.6},
+  xticklabels={$0.0$ (static), $0.2$, $0.4$, $0.6$},
+  ytick={0, 15, 30, 45, 60, 75},
+  xlabel={Capacitive modulation depth $M_c$},
+  ylabel={Max $\Gamma_{\mathrm{eff}}$ band score ($0.5\text{--}1.5\text{ GHz}$)},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\footnotesize, text=failsK!90!black},
+  yticklabel style={font=\footnotesize, text=failsK!90!black},
+  xticklabel style={font=\footnotesize},
+  grid=major, grid style={black!10},
+  title={(b) Idealized Wang et al.\ (2026) sweep: score vs.\ net energy removal},
+  title style={font=\footnotesize\bfseries, anchor=south west, at={(0,1.02)}},
+  clip=true,
+]
+  \addplot[failsK, line width=1.80pt, mark=*, mark size=2.6pt]
+    coordinates {(0.0,18.73) (0.2,30.06) (0.4,50.75) (0.6,68.35)};
+  \label{plt:wang-score}
+
+  \node[font=\scriptsize, text=failsK!90!black, align=right, anchor=east, fill=white, fill opacity=0.93,
+        text opacity=1, inner sep=1.3pt, rounded corners=1pt] at (axis cs:0.615, 38.0)
+    {Max $\Gamma_{\mathrm{eff}}$ score rises $3.6\times$\\[-1pt]($18.73 \to 68.35$)};
+  \draw[->, >=Latex, line width=0.85pt, failsK!90!black] (axis cs:0.56, 44.5) -- (axis cs:0.59, 64.5);
+\end{axis}
+
+\begin{axis}[
+  at={(axB.south west)}, anchor=south west,
+  width=11.00cm, height=4.85cm,
+  scale only axis,
+  axis y line*=right,
+  axis x line=none,
+  xmin=-0.04, xmax=0.64,
+  ymin=0, ymax=70,
+  ytick={0, 15, 30, 45, 60},
+  yticklabels={$0\%$, $15\%$, $30\%$, $45\%$, $60\%$},
+  ylabel={Net pulse energy removed (\%)},
+  ylabel style={font=\footnotesize, text=holdsK!90!black},
+  yticklabel style={font=\footnotesize, text=holdsK!90!black},
+  legend style={font=\tiny, at={(0.015,0.97)}, anchor=north west, fill=white, fill opacity=0.96,
+                draw=black!25, rounded corners=2pt, inner sep=1.8pt, row sep=0.2pt,
+                cells={anchor=west}},
+  clip=true,
+]
+  \addlegendimage{/pgfplots/refstyle=plt:wang-score}\addlegendentry{Max $\Gamma_{\mathrm{eff}}$ band score (left axis)}
+
+  \addplot[holdsK, line width=1.80pt, mark=square*, mark size=2.5pt]
+    coordinates {(0.0,18.79) (0.2,13.85) (0.4,12.11) (0.6,7.39)};
+  \addlegendentry{Net energy at max-score phase (right)}
+
+  \addplot[archBlue, densely dashed, line width=1.50pt, mark=triangle*, mark size=2.6pt, mark options={solid}]
+    coordinates {(0.0,18.79) (0.2,34.74) (0.4,52.78) (0.6,48.22)};
+  \addlegendentry{Max net energy, distinct phase (right)}
+
+  \addplot[archTeal, dotted, line width=1.25pt]
+    coordinates {(-0.04,65.11) (0.64,65.11)};
+  \addlegendentry{Passive LTI water-filling ref.\ (65.1\%)}
+
+  \node[font=\scriptsize, text=holdsK!90!black, align=right, anchor=south east, fill=white, fill opacity=0.93,
+        text opacity=1, inner sep=1.3pt, rounded corners=1pt] at (axis cs:0.615, 16.5)
+    {Net energy at max-score phase\\[-1pt]\textbf{plunges $2.5\times$} ($18.8\% \to 7.4\%$)};
+  \draw[->, >=Latex, line width=0.85pt, holdsK!90!black] (axis cs:0.57, 16.5) -- (axis cs:0.594, 8.8);
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Idealized published-parameter reconstructions of resistive and varactor metasurface models (\S\ref{subsec:models}, $128$ sampled arrival phases).}
+(a)~Idealized Ciabattoni et al.~\cite{CHM25} $50\,\Omega$ switched resistive-sheet model ($8\text{--}80\text{ MHz}$ flat-magnitude drive, zero net pump work to $< 1.3\times 10^{-15}$). Synchronized arrival with optimized excitation phase reaches $88.66\%$ absorption, cleanly surpassing the static slab ($74.49\%$) and the Theorem~\ref{thm:waterfilling} unknown-arrival LTI water-filling ceiling ($80.85\%$, dashed green); however, the $128$-phase arrival-averaged absorption drops to $57.92\%$ (range $33.74\text{--}76.96\%$), strictly obeying Theorems~\ref{thm:lti-dom} and~\ref{thm:waterfilling}.
+(b)~Idealized Wang et al.~\cite{WLMW26} varactor-metasurface sweep ($M_c \in [0, 0.6]$; Gaussian pulse, Table~\ref{tab:wang}). Maximizing the input-dependent spectral-ratio score ($18.73 \to 68.35$, red circles, left axis) monotonically \emph{reduces} actual net energy removed at that exact phase ($18.79\% \to 13.85\% \to 12.11\% \to 7.39\%$, green squares, right axis), whereas maximizing actual net energy selects a distinct arrival phase ($52.78\%$ at $M_c = 0.4$, blue triangles, with external pump exchange).}
+\label{fig:metasurfaces}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Idealized Ciabattoni et al.\ (2025) resistive-sheet model} (using the $50\,\Omega$ transmission-line equivalent parameters of Supplemental Table~S1---$d = 0.6\text{ m}$, $\varepsilon_r = 9.2678$, $\mu_r = 0.1632$ for both interior and exterior media so $Z_0\sqrt{\mu_r/\varepsilon_r} = 50.0\,\Omega$, representing the physical air/Rogers $\varepsilon_r = 3.48$ line---with square-wave conductance $0.0556 / 0.0003\text{ S}$ at $f_m = 40\text{ MHz}$, $47\text{ pF}$ shunt capacitance, and flat-magnitude $8\text{--}80\text{ MHz}$ drive; harmonic truncation order $N = 96$ and quadrature order \mbox{$Q = 48$}, evaluated over $128$ uniformly sampled arrival phases):
+  \begin{itemize}
+  \item Certified terminal storage time $\tau = d\sqrt{\varepsilon_r\mu_r}/c_0 = 2.4613816085\text{ ns}$ (where $c_0$ is the vacuum speed of light; valid because exterior and interior line impedances match) yields the exact passive LTI water-filling absorption ceiling $80.852\%$ (Theorem~\ref{thm:waterfilling}; reflected floor $19.148\%$, cutoff $11.757\text{ MHz}$).
+  \item Over the $128$ sampled arrival phases, synchronized modulation reaches maxima of $76.96\%$ at default zero positive-frequency excitation phase, $86.40\%$ at excitation phase $\pi/2$, and $88.66\%$ when optimizing constant positive-frequency excitation phase jointly with the $128$ sampled arrivals (with zero net pump work to $< 1.3 \times 10^{-15}$). By contrast, the $128$-phase arrival-averaged absorption drops to $57.92\%$ (sampled minimum $33.74\%$)---strictly below the $80.852\%$ LTI water-filling ceiling (and below the static device's $74.49\%$), directly confirming Theorems~\ref{thm:lti-dom} and~\ref{thm:waterfilling}.
+  \end{itemize}
+\item \textbf{Idealized Wang et al.\ (2026) varactor-metasurface model} ($d = 4\text{ mm}$, $\varepsilon_r = 4.4$, $R = 300\,\Omega$, $C_0 = 8\text{ pF}$, $f_m = 146\text{ MHz}$, Gaussian pulse of Eq.~10---not hard bandlimited---with spectral log-ratio score integrated on $0.5\text{--}1.5\text{ GHz}$ and full modeled pulse energy; harmonic truncation order $N = 48$, quadrature order \mbox{$Q = 72$}, evaluated over $128$ uniformly sampled arrival phases; note that our idealized $M_c = 0.4\text{--}0.6$ sweep brackets the reported theoretical peak of $62.56$ in~\cite{WLMW26}): see Table~\ref{tab:wang}.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Idealized parameter-based model reconstruction of the Wang et al.~\cite{WLMW26} varactor metasurface across $128$ sampled arrival phases ($0.5\text{--}1.5\text{ GHz}$ spectral-ratio band score vs.\ full-pulse net energy removal).}
+\label{tab:wang}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcrcrr@{}}
+\toprule
+$M_c$ & Signed $\Gamma_{\mathrm{eff}}$ band score & Power-before-log & Net energy removal & Net energy at & Max abs. \\
+ & (min / mean / \textbf{max}) & score & (min / mean / \textbf{max}) & \textbf{max-score phase} & pump work \\
+\midrule
+$0.0$ & $18.73$ / $18.73$ / $\mathbf{18.73}$ & $+18.73$ & $18.79\%$ / $18.79\%$ / $\mathbf{18.79\%}$ & $\mathbf{18.79\%}$ & $< 10^{-15}$ \\
+$0.2$ & $4.32$ / $17.35$ / $\mathbf{30.06}$ & $+9.73$ & $9.42\%$ / $20.93\%$ / $\mathbf{34.74\%}$ & $\mathbf{13.85\%}$ & $3.52\%$ \\
+$0.4$ & $-10.72$ / $15.26$ / $\mathbf{50.75}$ & $-4.27$ & $4.70\%$ / $25.59\%$ / $\mathbf{52.78\%}$ & $\mathbf{12.11\%}$ & $8.88\%$ \\
+$0.6$ & $-25.28$ / $7.12$ / $\mathbf{68.35}$ & $-16.95$ & $2.47\%$ / $25.00\%$ / $\mathbf{48.22\%}$ & $\mathbf{7.39\%}$ & $10.15\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:wang} reveals a striking \emph{opposite ranking between spectral-ratio score and physical energy removal} across all modulated depths (all extrema reported over the $128$ sampled arrival phases): as modulation deepens from $M_c = 0$ to $0.6$, the sampled maximum $\Gamma_{\mathrm{eff}}$ band score rises more than $3.6\times$ (from $18.73$ to $68.35$), yet the actual net energy removed from the incident pulse \emph{at that very score-maximizing sampled phase} drops monotonically from $18.79\%$ down to $12.11\%$ ($M_c = 0.4$) and $7.39\%$ ($M_c = 0.6$)---more than $2.5\times$ worse than the unmodulated static slab. Meanwhile, maximizing actual net energy removal over the $128$ sampled phases selects a distinct arrival phase (reaching $52.78\%$ at $M_c = 0.4$, with $8.06\%$ pump exchange at that energy-maximizing phase, compared with the $8.88\%$ maximum absolute pump work across all $128$ sampled phases reported in Table~\ref{tab:wang}), while the passive LTI water-filling reference ceiling for the same Gaussian spectrum is $65.11\%$ (a passive benchmark rather than a binding upper bound for pumped varactors).
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Scope Boundaries}\label{subsec:scope}
+
+\begin{itemize}
+\item \textbf{Operational vs.\ synchronized performance.} Theorems~\ref{thm:filled-band}--\ref{thm:full-wavelength} expose the operational pathology of input-dependent spectral-ratio Rozanov metrics, while Theorems~\ref{thm:lti-dom}--\ref{thm:waterfilling} prove that unknown-arrival passive absorption cannot beat optimal passive LTI absorbers. Neither contradicts genuine energy reduction achieved for a \emph{known, synchronized} pulse arrival (as in Ciabattoni et al.~\cite{CHM25}, or our Theorem~\ref{thm:prescribed-pulse} for a single prescribed real pulse into an $RC$ load).
+\item \textbf{Reverse passivity and active pumping.} Theorems~\ref{thm:hs-sv}--\ref{thm:fredholm} require reverse-port passivity (H1)--(H2) (nonnegative internal storage with zero initial energy); actively pumped varactor networks \cite{OSEAM26,WLMW26} exchange energy with the modulator and lie outside those passive hypotheses. In Section~\ref{sec:active}, Proposition~\ref{prop:waterbed} governs stable rational carrier reflection models, while Theorem~\ref{thm:pumped-slab} analyzes a distinct impedance-matched pumped-medium mechanism ($\varepsilon = \mu = n(t)$) rather than a pumped varactor.
+\item \textbf{Load class and architecture.} Theorems~\ref{thm:hs-sv}--\ref{thm:prescribed-pulse} address arbitrary causal passive LTV two-ports feeding parallel $RC$ and dual series $RL$ loads (and time-varying $C(t)$ obeying~\eqref{eq:rev-storage}); higher-order multi-pole rational loads remain open. Theorem~\ref{thm:bangbang}, Corollary~\ref{cor:weak-cap}, and Theorem~\ref{thm:fredholm} apply specifically to the single-capacitor switched-transformer architecture~\eqref{eq:switched-tf}.
+\end{itemize}
+
+\subsection{Open Questions}\label{subsec:open-questions}
+
+\begin{openquestion}[3D Time-Varying Broadband Cloaking Ordering]\label{oq:cloaking}
+Under upper-half-plane analyticity and Schwarz symmetry of the carrier forward scattering amplitude $h(k) = 4\pi f_{00}(k)/k^2$, the carrier extinction satisfies the conditional dispersion identity $\int_0^\infty \sigma_{\mathrm{ext}}(\lambda)\,d\lambda = \pi^2 \Re h(0)$ \cite{SGK07,MA13}. Does adding an arbitrary causal passive time-varying coating around a fixed scatterer necessarily satisfy $\Re h_{\mathrm{coated}}(0) \ge \Re h_{\mathrm{bare}}(0)$, or can passive temporal modulation lower the effective carrier static polarizability while maintaining stability? \emph{Settling this would determine whether the classical Purcell--Monticone--Al\`{u} broadband cloaking impossibility extends unconditionally to $3$D passive time-varying media.}
+\end{openquestion}
+
+\begin{openquestion}[Higher-Order Multi-Pole Rational Loads in Finite-Horizon LTV Bode--Fano]\label{oq:multipole}
+What exact singular-value or trace-class inequalities replace $\sum_j -\ln(1 - p_j) \le 2T/(RC)$ for arbitrary causal passive LTV two-ports feeding a general multi-pole rational reactive load (such as parallel $RLC$ or two-stage ladder loads with multiple transmission zeros)? \emph{This would extend Youla's full LTI broadband matching theory \cite{You64} to arbitrary nonreciprocal aperiodic LTV matching networks.}
+\end{openquestion}
+
+\begin{openquestion}[Exact $p_n^*(T, K)$ for Multi-State Passive LTV Matching Networks Under Bounded Coupling]\label{oq:multistate}
+Theorem~\ref{thm:bangbang} solves the exact optimal bounded-coupling $n$-th squared singular value $p_n^*(T, K)$ for a single-capacitor switched-transformer architecture. Can additional lossless internal reactive elements inside the matching two-port strictly improve $p_n^*(T, K)$ at fixed finite $K$ and $T$, or does the single-capacitor bang-bang schedule remain globally optimal over all passive LTV matching networks with bounded source conductance? \emph{Answering this clarifies whether internal reactive memory helps under finite switching/coupling constraints.}
+\end{openquestion}
+
+\begin{openquestion}[Quantitative Pump-Power Cost of Surpassing Passive Water-Filling Energy Floors]\label{oq:pump-cost}
+For active or magnetically modulated absorbers that violate terminal storage~\eqref{eq:term-storage} and beat the passive water-filling pulse-energy floor~\eqref{eq:waterfill-floor} for unknown-arrival pulses, what is the sharp universal lower bound relating excess broadband energy absorption to minimum external pump power or modulator energy? \emph{Such a law would bridge our passive energy ceilings with practical active metamaterial energy budgets.}
+\end{openquestion}
+
+\begin{openquestion}[Global Stability Boundaries for Arbitrarily Modulated $\mu(t)$ Slabs]\label{oq:mu-stability}
+For purely magnetic periodic modulation $\mu(t) = \mu_0(1 + m\cos\Omega t)$ in a finite PEC-backed slab with static $\varepsilon$, what exact analytic criterion in $(m, \Omega d/c, \sigma)$ separates exponentially stable non-passive regimes from parametric lasing instabilities? \emph{Resolving this boundary would complete the non-passive phase diagram alongside Theorem~\ref{thm:pumped-slab}.}
+\end{openquestion}
+
+\appendix
+
+\section{Explicit Conservative Constants for Theorem~\ref{thm:full-wavelength}}\label{app:constants}
+
+To make the full-wavelength numerical lower bounds of Table~\ref{tab:breakdown} ($153.74\times$ at $\delta = 10^{-4}$ and $1911.69\times$ at $\delta = 10^{-5}$) completely self-contained and verifiable from the manuscript, we record the explicit conservative error budget for Theorem~\ref{thm:full-wavelength} with $0 < \delta \le 10^{-4}$, $g = 0.02$, $b = 0.01$, $c = g + b = 0.03$, $a = 0.8$, $B(u) = (1 + u^2)^{-1}$, and $k = b\pi / [2a(1 + g)]$. Choose the smooth transition strips inside $[\delta, 2\delta]$ to have total Lebesgue width at most $8\delta^2$ (hence total $du/u^2$ measure at most $8$), and choose the time-cutoff radius $M = M(\delta)$ so that the Fourier cutoff perturbation $\Delta X := X_\delta - X$ and its first two derivatives satisfy $|\Delta X^{(r)}(u)| \le \delta^3 B(u)$ for $r = 0, 1, 2$ and all $u \in \mathbb{R}$.
+
+\begin{enumerate}
+\item \textbf{Global Neumann path bound.} Since $B(u+j)/B(u) \le (1 + |j|)^2$, the non-mirror reflection relative to $B(u)$ for any $|X| \le B$ is bounded uniformly by
+\[
+  2\sum_{n=1}^\infty c^n (n+1)^2 \;=\; \frac{2(4c - 3c^2 + c^3)}{(1 - c)^3} \;<\; 0.2572 \;<\; 0.27.
+\]
+For $u < 1/4$, every path into output $0$ carries an extra factor $|E(u)| \le \pi u/2$, giving non-mirror remainder $\le 0.27(\pi/2) u B(u) < 0.43 u B(u)$. Accounting for the $\delta^3 B$ cutoff perturbation yields $|Y_\phi(u)/X_\delta(u)| \le 1.3$ for $u \ge 1/4$, contributing at most $\int_{1/4}^\infty \ln(1.3)\,du/u^2 = 4\ln(1.3)$ to the negative part of the integral.
+
+\item \textbf{Low-frequency two-even and single-even bounds ($u \le 2\delta$).} Paths of positive order visiting at least two even sites sum to at most $4\frac{c}{1-c}(\frac{\pi}{2})^2 u^2 < 0.306 u^2$. For the single-even path coefficient $-b E(u) O(u)/(1 + g O(u))$, using $|E(u)O(u) - i\pi u/2| \le \pi^2 u^2/2$ and $|O(u) - 1| \le \pi u/2$ gives deviation from $-ib\pi u/[2(1+g)]$ bounded by $0.051 u^2$. Outside the transition strips inside $[\delta, 2\delta]$, $|B'(u)| \le 1$ bounds the replacement of $B(1 \pm u)$ by $\frac{1}{2}$ in the shifted pair by $0.04 u^2$, while the time cutoff perturbs the shifted pair by at most $2\delta^3$ (contributing at most $0.016 u \cdot 2\delta^3 = 0.032\delta^3 u \le 0.032 u^2$ after multiplying by $|bEO/(1+gO)| \le 0.016 u$). Dividing the total output error $(0.306 + 0.051 + 0.04 + 0.032)u^2 < 0.43 u^2$ by $|X_\delta(u)| \ge ku - \delta^3 \ge 0.019 u$ (since $k = b\pi/[2a(1+g)] \approx 0.01925$ and $\delta^3/u \le \delta^2 \le 10^{-8}$) gives $< 23 u$, and adding the mirror-phase error $|e^{-i\pi u} - 1| \le \pi u < 3.2 u$ plus the relative low-band cutoff perturbation $\delta^3/(k u - \delta^3) < 0.01 u$ yields (strictly on the \emph{complement of the transition strips} inside $[\delta, 2\delta]$)
+\[
+  \left|\frac{Y_\phi(u)}{X_\delta(u)} + \bigl[1 + a\cos(\phi + \beta(u))\bigr]\right| \;\le\; 50 u \qquad (u \in [\delta, 2\delta] \setminus \text{strips}).
+\]
+Since $1 - a = 0.2$ and $50 u \le 100\delta \le 0.01$, outside the strips $\ln|\Gamma_{\mathrm{eff}}| - \ln|1 + a\cos(\phi+\beta)| \le \frac{50u}{0.2} = 250 u$, contributing at most $250\int_\delta^{2\delta} u\,du/u^2 = 250\ln 2$. \emph{On the transition strips} inside $[\delta, 2\delta]$ (total $du/u^2$ measure $\le 8$), $|X_\delta(u)| \ge ku - \delta^3$ and $|X_\delta(1 \pm u)| \le B(1 \pm u) + \delta^3$ bound the modulus of the sideband correction relative to the unit-modulus mirror term $-e^{-i\pi u}$ by $a + 50 u$, placing $|\Gamma_{\mathrm{eff}}(u;\phi)|$ directly in $[1 - a - 50u, 1 + a + 50u]$ and keeping the log cost relative to the comparison integrand bounded by $3$ per unit measure (total strip cost at most $8 \times 3 = 24$).
+
+\item \textbf{Sub-band $(0, \delta)$ and intermediate band $(2\delta, 1/4)$.} On $(0, \delta)$, define $P(u) := [e^{i\phi}X_\delta(u+1) + e^{-i\phi}X_\delta(u-1)] / X_\delta(u)$. Because $x_\delta$ is real, $X_\delta(0) = 1 + O(\delta^3)$ is real and $X_\delta(-1) = \overline{X_\delta(1)}$, so $P(0) = 2\Re(e^{i\phi}X_\delta(1))/X_\delta(0) \in \mathbb{R}$ (with $|P(0)| \le 1.01$), and $|P(u) - P(0)| \le 3u$ on $(0, \delta)$ (using $|B'| \le 1$, $|\Delta X'| \le \delta^3 B$, and $|X_\delta| \ge 0.99$). Removing the unit-modulus mirror phase $e^{-i\pi u}$ (which leaves $|\Gamma_{\mathrm{eff}}|$ unchanged) and combining the two-even ($0.306 u^2/0.99 < 0.31 u^2$), single-even ($0.051 u^2/0.99 < 0.052 u^2$), mirror-phase cross term ($|e^{i\pi u}-1|\cdot 0.016 u \cdot 1.01 < 0.051 u^2$), and $|P(u) - P(0)|$ ($\frac{b\pi}{2(1+g)}\cdot 3u^2 < 0.048 u^2$) remainders gives $e^{i\pi u}\Gamma_{\mathrm{eff}}(u;\phi) = -1 - i\frac{b\pi}{2(1+g)}P(0)u + R(u)$ with $|R(u)| \le 0.5 u^2$, whence $|\Gamma_{\mathrm{eff}}(u;\phi)|^2 \le 1 + (0.016)^2 u^2 + 1.01 u^2 + 0.25 u^4 \le 1 + 2u^2$ and $\ln|\Gamma_{\mathrm{eff}}(u;\phi)| \le 3 u^2$ (integral cost at most $3\delta$). On $(2\delta, 1/4)$, the $O(u)$ bound gives $\ln|\Gamma_{\mathrm{eff}}(u;\phi)| \le u$ and integral cost at most $\int_{2\delta}^{1/4} du/u = \ln(1/(8\delta))$.
+
+\item \textbf{Combined lower bound and $L^2$ energy error.} Subtracting all four conservative error terms from the main $4$-quadrature gain $-\ln(1 - a^2/2)/(4\delta)$ yields, uniformly for all $\phi \in [0, 2\pi)$ and $0 < \delta \le 10^{-4}$,
+\[
+  \int_0^\infty \ln\frac{1}{|\Gamma_{\mathrm{eff}}(u;\phi)|}\,\frac{du}{u^2} \;\ge\; \frac{-\ln(1 - a^2/2)}{4\delta} - \left[250\ln 2 + 24 + 3\delta + \ln\!\left(\frac{1}{8\delta}\right) + 4\ln(1.3)\right],
+\]
+which divided by the static bound $\pi d = \pi^2/2$ yields the certified enclosures $153.7425\times$ ($\delta = 10^{-4}$) and $1911.6860\times$ ($\delta = 10^{-5}$) in Table~\ref{tab:breakdown}. For the energy distance, the two-sided frequency-domain squared difference from $B$ before cutoff is at most $18\delta$ against reference energy $\int_{-\infty}^\infty B(u)^2\,du = \pi/2$ (giving relative $L^2$ distance $r \le \sqrt{36\delta/\pi} + O(\delta^3)$), and by contraction the reflected-energy difference in units of reference energy is bounded by $2r + r^2$ (giving $0.06885$ at $\delta = 10^{-4}$ and $0.02152$ at $\delta = 10^{-5}$). This certifies the stated lower bounds for every pulse whose cutoff meets $|\Delta X^{(r)}| \le \delta^3 B$ ($r \le 2$); it does not prescribe a uniform finite duration independent of $\delta$.
+\end{enumerate}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+{\raggedright\raggedbottom
+\begin{thebibliography}{31}
+\setlength{\itemsep}{0.6pt plus 0.2pt}
+\interlinepenalty=10000
+\small
+
+\bibitem{AM74}
+B.~D.~O.~Anderson and P.~J.~Moylan, \emph{Synthesis of linear time-varying passive networks}, IEEE Trans. Circuits Syst. \textbf{21} (1974), no.~5, 678--687, \url{https://doi.org/10.1109/TCS.1974.1083926}
+
+\bibitem{AV73}
+B.~D.~O.~Anderson and S.~Vongpanitlerd, \emph{Network Analysis and Synthesis: A Modern Systems Theory Approach}, Prentice-Hall, Englewood Cliffs, NJ, 1973.
+
+\bibitem{Bode45}
+H.~W.~Bode, \emph{Network Analysis and Feedback Amplifier Design}, D.~Van Nostrand, New York, 1945.
+
+\bibitem{CHM25}
+M.~Ciabattoni, Z.~Hayran, and F.~Monticone, \emph{Observation of broadband super-absorption of electromagnetic waves through space-time symmetry breaking}, Sci. Adv. \textbf{11} (2025), no.~3, eads7407, \url{https://doi.org/10.1126/sciadv.ads7407}
+
+\bibitem{DS14}
+J.-C.~Delvenne and H.~Sandberg, \emph{Finite-time thermodynamics of port-Hamiltonian systems}, Phys. D \textbf{267} (2014), 123--132, \url{https://doi.org/10.1016/j.physd.2013.07.017}
+
+\bibitem{Fano50a}
+R.~M.~Fano, \emph{Theoretical limitations on the broadband matching of arbitrary impedances, Part~I}, J. Franklin Inst. \textbf{249} (1950), no.~1, 57--83, \url{https://doi.org/10.1016/0016-0032(50)90006-8}
+
+\bibitem{Fano50b}
+R.~M.~Fano, \emph{Theoretical limitations on the broadband matching of arbitrary impedances, Part~II}, J. Franklin Inst. \textbf{249} (1950), no.~2, 139--154, \url{https://doi.org/10.1016/S0016-0032(50)91101-X}
+
+\bibitem{FSH22}
+C.~Firestein, A.~Shlivinski, and Y.~Hadad, \emph{Absorption and scattering by a temporally switched lossy layer: Going beyond the Rozanov bound}, Phys. Rev. Appl. \textbf{17} (2022), no.~1, 014017, \url{https://doi.org/10.1103/PhysRevApplied.17.014017}
+
+\bibitem{FSH23}
+C.~Firestein, A.~Shlivinski, and Y.~Hadad, \emph{Sum rule bounds beyond Rozanov criterion in linear and time-invariant thin absorbers}, Phys. Rev. B \textbf{108} (2023), no.~1, 014308, \url{https://doi.org/10.1103/PhysRevB.108.014308}
+
+\bibitem{FL85}
+J.~S.~Freudenberg and D.~P.~Looze, \emph{Right half plane poles and zeros and design tradeoffs in feedback systems}, IEEE Trans. Autom. Control \textbf{30} (1985), no.~6, 555--565, \url{https://doi.org/10.1109/TAC.1985.1104004}
+
+\bibitem{HM24}
+Z.~Hayran and F.~Monticone, \emph{Beyond the Rozanov bound on electromagnetic absorption via periodic temporal modulations}, Phys. Rev. Appl. \textbf{21} (2024), no.~4, 044007, \url{https://doi.org/10.1103/PhysRevApplied.21.044007}
+
+\bibitem{HR25}
+E.~O.~Hiltunen and L.~Rueff, \emph{Energy balance and optical theorem for time-modulated subwavelength resonator arrays}, preprint (2025), \url{https://arxiv.org/abs/2507.11201}
+
+\bibitem{HLKN26}
+G.~Hwang, J.~Lee, H.~Kim, and H.~Na, \emph{Causal limits and optimal allocation for passive frequency-selective hearing protection}, preprint (2026), \url{https://arxiv.org/abs/2609.22395}
+
+\bibitem{Igl01}
+P.~A.~Iglesias, \emph{Tradeoffs in linear time-varying systems: an analogue of Bode's sensitivity integral}, Automatica \textbf{37} (2001), no.~10, 1541--1550, \url{https://doi.org/10.1016/S0005-1098(01)00103-0}
+
+\bibitem{Igl02}
+P.~A.~Iglesias, \emph{Logarithmic integrals and system dynamics: an analogue of Bode's sensitivity integral for continuous-time, time-varying systems}, Linear Algebra Appl. \textbf{343--344} (2002), 451--471, \url{https://doi.org/10.1016/S0024-3795(01)00360-3}
+
+\bibitem{Ipl26}
+S.~B.~\.{I}plik\c{c}io\u{g}lu, \emph{Temporal metamaterials with passive switching as impedance-matched absorbers}, preprint (2026), \url{https://arxiv.org/abs/2602.23347}
+
+\bibitem{MSA19}
+S.~A.~Mann, D.~L.~Sounas, and A.~Al\`{u}, \emph{Nonreciprocal cavities and the time--bandwidth limit}, Optica \textbf{6} (2019), no.~1, 104--110, \url{https://doi.org/10.1364/OPTICA.6.000104}
+
+\bibitem{MM26}
+O.~D.~Miller and F.~Monticone, \emph{Fundamental limits in photonics and electromagnetics: a tutorial}, preprint (2026), \url{https://arxiv.org/abs/2605.24738}
+
+\bibitem{MA13}
+F.~Monticone and A.~Al\`{u}, \emph{Do cloaked objects really scatter less?}, Phys. Rev. X \textbf{3} (2013), no.~4, 041005, \url{https://doi.org/10.1103/PhysRevX.3.041005}
+
+\bibitem{NHS26}
+A.~Nadarloo, M.~J.~Hajiahmadi, and M.~Soleimani, \emph{A design rule for passive reconfigurable microwave devices}, preprint (2026), \url{https://arxiv.org/abs/2611.06279}
+
+\bibitem{OSEAM26}
+M.~Olguin-Lopez, D.~L.~Sounas, N.~Engheta, A.~Al\`{u}, and M.~J.~Mencagli, \emph{Aperiodic temporal modulation for distortionless broadband impedance matching beyond the Bode--Fano limit}, preprint (2026), \url{https://arxiv.org/abs/2608.14933}
+
+\bibitem{Roz00}
+K.~N.~Rozanov, \emph{Ultimate thickness to bandwidth ratio of radar absorbers}, IEEE Trans. Antennas Propag. \textbf{48} (2000), no.~8, 1230--1234, \url{https://doi.org/10.1109/8.884491}
+
+\bibitem{SB05}
+H.~Sandberg and B.~Bernhardsson, \emph{A Bode sensitivity integral for linear time-periodic systems}, IEEE Trans. Autom. Control \textbf{50} (2005), no.~12, 2034--2039, \url{https://doi.org/10.1109/TAC.2005.860247}
+
+\bibitem{SH18}
+A.~Shlivinski and Y.~Hadad, \emph{Beyond the Bode--Fano bound: Wideband impedance matching for short pulses using temporal switching of transmission-line parameters}, Phys. Rev. Lett. \textbf{121} (2018), no.~20, 204301, \url{https://doi.org/10.1103/PhysRevLett.121.204301}
+
+\bibitem{SGK07}
+C.~Sohl, M.~Gustafsson, and G.~Kristensson, \emph{Physical limitations on broadband scattering by heterogeneous obstacles}, J. Phys. A: Math. Theor. \textbf{40} (2007), no.~36, 11165--11182, \url{https://doi.org/10.1088/1751-8113/40/36/015}
+
+\bibitem{WLMW26}
+M.~Wang, Z.~Li, M.~S.~Mirmoosa, and X.~Wang, \emph{Experimental observation of metasurface absorption beyond the Rozanov bound via temporal modulation}, preprint (2026), \url{https://arxiv.org/abs/2611.38686}
+
+\bibitem{Wil72a}
+J.~C.~Willems, \emph{Dissipative dynamical systems, Part~I: General theory}, Arch. Ration. Mech. Anal. \textbf{45} (1972), no.~5, 321--351, \url{https://doi.org/10.1007/BF00276493}
+
+\bibitem{Wil72b}
+J.~C.~Willems, \emph{Dissipative dynamical systems, Part~II: Linear systems with quadratic supply rates}, Arch. Ration. Mech. Anal. \textbf{45} (1972), no.~5, 352--393, \url{https://doi.org/10.1007/BF00276494}
+
+\bibitem{YCFS17}
+M.~Yang, S.~Chen, C.~Fu, and P.~Sheng, \emph{Optimal sound-absorbing structures}, Mater. Horiz. \textbf{4} (2017), no.~4, 673--680, \url{https://doi.org/10.1039/C7MH00129K}
+
+\bibitem{You64}
+D.~C.~Youla, \emph{A new theory of broad-band matching}, IEEE Trans. Circuit Theory \textbf{11} (1964), no.~1, 30--50, \url{https://doi.org/10.1109/TCT.1964.1082267}
+
+\bibitem{ZHHBKH26}
+Z.~Zhang, X.~Han, Y.~Hu, B.~Huang, H.~B.~Kilcoyne, and L.~Huang, \emph{On causality and upper limit of sound absorption under normal incidence}, npj Acoustics \textbf{2} (2026), no.~1, 21, \url{https://doi.org/10.1038/s44384-026-00053-w}
+
+\end{thebibliography}
+}
+
+\end{document}
