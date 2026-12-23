@@ -1,24 +1,26 @@
 # Time-Varying Wave Absorption and Broadband Matching Obey Exact Universal Causal Limits
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v3` (First version: December 13, 2026; This version: December 20, 2026; registry link added; mathematics unchanged)  
-**Preprint (Zenodo):** [v3: 10.5281/zenodo.25451933](https://doi.org/10.5281/zenodo.25451933) ([latest version: 10.5281/zenodo.25172408](https://doi.org/10.5281/zenodo.25172408))
+**Version:** v4  
+**Permanent record:** https://mathpreprints.org/FEARA.UMNZL  
+**Preprint (Zenodo, v4):** https://doi.org/10.5281/zenodo.25551205  
+**Preprint (Zenodo, all versions):** https://doi.org/10.5281/zenodo.25172408  
+**Preprint (Hexagon):** https://hexagonmath.org/2612.01883
 
 ## Abstract
 
-Classical broadband wave engineering rests on two linear time-invariant (LTI) causality bounds: Rozanov's absorber limit and the Bode–Fano matching limit. Recent demonstrations showed that temporal modulation surpasses both limits for synchronized pulses, leaving open what universal causal laws govern arbitrary linear time-varying (LTV) devices. Here we establish a unified operator-theoretic and physical-storage theory across electromagnetics, acoustics, and circuits. First, input-dependent spectral-ratio Rozanov metrics diverge arbitrarily above the static limit at *every* arrival phase even for passive cavities with vanishing reflected-energy difference. Second, universal periodic and aperiodic LTV-to-LTI domination follows from terminal storage alone, yielding the exact water-filling pulse-energy floor for unknown arrivals. Third, for any causal passive LTV two-port matching an RC load on [0, T], we characterize the exact l^1-closure of attainable squared singular values (sum_j -ln(1 - p_j) <= 2T/(RC)) and prove finite-window Bode–Fano bounds; within the single-capacitor switched-transformer architecture, we solve the bounded-coupling bang-bang optimum and K = 1/(RC) transition, and we construct a pumped slab with contractive carrier reflection yet non-passive sideband power. Key deductions and supporting results are verified in Lean.
+Classical broadband wave engineering rests on two linear time-invariant (LTI) causality bounds: Rozanov's absorber limit and the Bode–Fano matching limit. Recent demonstrations showed that temporal modulation surpasses both limits for synchronized pulses, leaving open what universal causal laws govern arbitrary linear time-varying (LTV) devices. Here we establish a unified operator-theoretic and physical-storage theory across electromagnetics, acoustics, and circuits. First, input-dependent spectral-ratio Rozanov metrics diverge arbitrarily above the static limit at *every* arrival phase even for passive cavities with vanishing reflected-energy difference. Second, universal periodic and aperiodic LTV-to-LTI domination follows from terminal storage alone, yielding the exact water-filling pulse-energy floor for unknown arrivals. Third, for any causal passive LTV two-port matching an RC load on [0, T], we characterize the exact l^1-closure of attainable squared singular values (sum_j -ln(1 - p_j) <= 2T/(RC)) and prove finite-window Bode–Fano bounds; within the single-capacitor switched-transformer architecture, we solve the bounded-coupling bang-bang optimum and K = 1/(RC) transition, and we construct a pumped slab with contractive carrier reflection yet non-passive sideband power.
 
-## Lean 4 Formalization
+## Lean 4 Verification
 
-- Primary Lean 4 formalization (tag `v2.02`, zero custom axioms; checked locally with `lake comparator` using `nanoda 0.4.32` and registered on Palomar at [`PALOMAR-2026-12-19-000328`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000328&version=1)):  
-  [https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/v2.02/lean](https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/v2.02/lean)
-- Supporting `CausalLimits` library (tag `v2.01`):  
-  [https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/v2.01/lean](https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/v2.01/lean)
+Lean 4 source: https://github.com/david44hello/paper_time-varying-wave-absorption-causal-limits/tree/v2.02/lean (checked with `lake comparator` using `nanoda` 0.4.32; registered on Palomar at https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000328&version=1 ). The one checked statement (the core of Theorem 4.1 for every measurable spectrum with finite positive integral: the unique level in Equation 4.2, the sharp bound in Equation 4.1 with its minimizer, and a holomorphic reflection function, Equation 4.3, without zeros and at most 1 in absolute value, with its slope at zero and, where the spectrum is continuous, the boundary limit of its absolute value) is proved unconditionally using only Lean's three standard axioms. The physical part of Theorem 4.1, the other theorems, and the propositions and corollaries are not formalized as stated.
+
+The Lean folder also holds a library of supporting statements outside this check, listed in `lean/CLAIM_MAP.tsv` at tag `v2.02`.
 
 ## Files
 
-- `time_varying_wave_absorption_causal_limits_v3.pdf` — Preprint PDF (`26` pages, `v3`; MD5 `909ef0c164b359379c06ae8bb35962d9`)
-- `time_varying_wave_absorption_causal_limits_v3.tex` — Public LaTeX source (`v3`; MD5 `6563da4ccd23a41e8bb9230fa82807d9`)
+- `time_varying_wave_absorption_causal_limits_v4.pdf` — preprint PDF (`v4`, 26 pages).
+- `time_varying_wave_absorption_causal_limits_v4.tex` — LaTeX source (`v4`).
 - `causal_limits_S018_v1.03_bfc8ab2e.pdf` — First-version preprint PDF (`26` pages, `v1.03`, also preserved at tag `v1.03`)
 - `causal_limits_S018_v1.03.tex` — First-version LaTeX source (`v1.03`)
 - `temporal-wave-replay-v1.tar.gz` — Self-contained reproducibility archive for the 256-bit ball enclosures, phase-grid checks, singular-value bounds, and idealized circuit/slab benchmarks
